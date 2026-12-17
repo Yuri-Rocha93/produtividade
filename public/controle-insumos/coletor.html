@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#003A5D">
+<title>Coletor · Controle de Insumos</title>
+<meta name="claude:search" content="Aplicativo de coletor para celular do controle de insumos de logística. A pessoa entra, escolhe a filial e faz retirada, inventário e entrada de nota fiscal de etiquetas e materiais de embalagem, bipando o código no coletor, lendo o QR Code da etiqueta com a câmera do celular ou tocando no insumo, com saldo e registros sincronizados em tempo real com o painel.">
+<script>try{var t=localStorage.getItem("dash-tema")||localStorage.getItem("tema");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;500;600;700&display=swap">
+<style>
+/* Mesmo padrão visual do painel Controle de Insumos (cores da marca, fonte, cartões, tema claro/escuro) */
+:root{
+  --azul:#003A5D; --verde:#3DAE2B; --vermelho:#CE0E2D; --cinza-escuro:#4B4F54; --cinza-claro:#9AA2A5;
+  --fundo:#F5F5F5; --fundo-2:#EEF1F2; --cartao:#FFFFFF; --campo:#FFFFFF;
+  --texto:#4B4F54; --texto-sec:#6E767B; --titulo:#003A5D;
+  --borda-suave:rgba(154,162,165,.4); --borda-campo:#9AA2A5;
+  --sombra:0 1px 0 rgba(0,58,93,.04),0 6px 18px -10px rgba(0,58,93,.22);
+  --primario:#003A5D; --sel-fundo:rgba(0,58,93,.07);
+  --atencao:#E87722; --atencao-texto:#A9500D; --ok-texto:#2A7F1C; --err-texto:#CE0E2D;
+  --raio:12px; --fonte:"Roboto Condensed","Arial Narrow",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --fundo:#212429; --fundo-2:#2A2D31; --cartao:#383838; --campo:#323232;
+  --texto:#FFFFFF; --texto-sec:#9AA2A5; --titulo:#FFFFFF; --borda-suave:#3E3F41; --borda-campo:#3E3F41;
+  --sombra:none; --primario:#3DAE2B; --sel-fundo:rgba(61,174,43,.12); --atencao-texto:#F4A261; --ok-texto:#7FD46F; --err-texto:#FF8A99; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --fundo:#212429; --fundo-2:#2A2D31; --cartao:#383838; --campo:#323232;
+  --texto:#FFFFFF; --texto-sec:#9AA2A5; --titulo:#FFFFFF; --borda-suave:#3E3F41; --borda-campo:#3E3F41;
+  --sombra:none; --primario:#3DAE2B; --sel-fundo:rgba(61,174,43,.12); --atencao-texto:#F4A261; --ok-texto:#7FD46F; --err-texto:#FF8A99; color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--fundo);color:var(--texto);font-family:var(--fonte);font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+.app{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+/* barra do topo: Azul da marca, filete Verde (como o painel) */
+.barra{background:var(--azul);color:#fff;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top,0px));display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5;border-bottom:3px solid var(--verde)}
+.barra img{height:30px;width:auto;background:#fff;border-radius:6px;padding:2px 4px}
+.barra h1{font-size:18px;margin:0;font-weight:700;flex:1;line-height:1.15}
+.barra .sub{font-size:12.5px;opacity:.8;font-weight:400;display:block}
+.voltar{background:none;border:0;color:#fff;padding:4px 6px 4px 0;cursor:pointer;display:grid;place-items:center;min-width:32px;min-height:40px}
+.voltar svg,.ic svg,.lg-entrar svg,.btn-ico svg,.prim svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sinc{font-size:12px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.sinc i{width:8px;height:8px;border-radius:50%;background:var(--verde);animation:pulso 1.8s infinite}
+.sinc.off i{background:var(--vermelho);animation:none}
+@keyframes pulso{0%{box-shadow:0 0 0 0 rgba(61,174,43,.55)}70%{box-shadow:0 0 0 7px rgba(61,174,43,0)}100%{box-shadow:0 0 0 0 rgba(61,174,43,0)}}
+main{flex:1;padding:16px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--cartao);border:1px solid var(--borda-suave);border-radius:var(--raio);padding:16px;box-shadow:var(--sombra)}
+.tit{font-size:12.5px;color:var(--texto-sec);text-transform:uppercase;letter-spacing:.06em;margin:0 0 10px;font-weight:700}
+.prim{background:var(--primario);color:#fff;border:0;border-radius:10px;height:52px;font-weight:700;font-size:17px;width:100%;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+.prim:disabled{opacity:.4;cursor:default}
+.sec{background:transparent;color:var(--titulo);border:1px solid var(--borda-campo);border-radius:10px;height:46px;font-weight:700;width:100%;cursor:pointer}
+.linha-btn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sair{background:none;border:0;color:var(--texto-sec);font-size:14px;font-weight:500;padding:8px 12px;margin:2px auto 0;cursor:pointer;display:flex;align-items:center;gap:6px;min-height:40px}
+.sair svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* login: mesma tela do painel (versão celular) */
+.lg{position:relative;isolation:isolate;flex:1;display:flex;flex-direction:column;background:var(--fundo)}
+.lg-foto{aspect-ratio:3/2;width:100%;background:#003A5D url(img/fundo-login.webp?v=6) center top/cover no-repeat;border-bottom:3px solid var(--verde)}
+.lg-texto{flex:1;display:flex;flex-direction:column;gap:24px;padding:20px 22px 24px}
+.lg-texto>img{width:118px;height:auto}
+.lg-selo{margin:0 0 10px;font-size:12.5px;font-weight:700;letter-spacing:2.2px;text-transform:uppercase;color:var(--verde)}
+.lg h2{margin:0;font-size:25px;line-height:1.15;font-weight:700;color:var(--titulo)}
+.lg-sub{margin:12px 0 24px;font-size:16px;color:var(--texto-sec)}
+.lg-entrar{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;height:56px;border:0;border-radius:10px;background:var(--primario);color:#fff;font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(0,58,93,.18)}
+.lg-nota{margin:14px 0 0;padding:10px 12px;border-left:4px solid var(--verde);border-radius:8px;background:var(--sel-fundo);font-size:13.5px}
+.lg-pe{margin-top:auto;display:flex;align-items:center;gap:8px;padding-top:14px;border-top:1px solid var(--borda-suave);font-size:12.5px;color:var(--texto-sec)}
+.lg-pe i{width:8px;height:8px;border-radius:50%;background:var(--verde);animation:pulso 1.8s infinite}
+/* menu */
+.ola{font-size:15px;color:var(--texto-sec);margin:0}
+.ola b{color:var(--titulo)}
+.opcao{display:flex;align-items:center;gap:14px;background:var(--cartao);border:1px solid var(--borda-suave);border-left:4px solid var(--verde);border-radius:var(--raio);padding:16px;cursor:pointer;text-align:left;width:100%;box-shadow:var(--sombra)}
+.opcao .ic{width:46px;height:46px;border-radius:10px;background:var(--sel-fundo);color:var(--titulo);display:grid;place-items:center;flex:none}
+.opcao b{display:block;font-size:17px;color:var(--titulo)}
+.opcao span{font-size:14px;color:var(--texto-sec)}
+.opcao .info{margin-left:auto;font-size:12px;color:var(--texto-sec);text-align:right;white-space:nowrap}
+select.fil,.campo input,.campo select{width:100%;height:48px;padding:0 12px;border:1px solid var(--borda-campo);border-radius:10px;background:var(--campo);font-size:16px}
+.campo{display:block;margin-bottom:12px}
+.campo:last-child{margin-bottom:0}
+.campo span{display:block;font-size:13px;color:var(--texto-sec);margin-bottom:4px;font-weight:500}
+/* insumos */
+.scan input{width:100%;height:54px;padding:0 14px;border:2px dashed var(--borda-campo);border-radius:10px;font-size:17px;background:var(--fundo-2)}
+.scan input:focus{outline:none;border-style:solid;border-color:var(--primario)}
+.scan{position:relative}
+.scan:focus-within::after{content:"";position:absolute;left:12px;right:12px;top:8px;height:2px;border-radius:2px;background:var(--vermelho);opacity:.75;pointer-events:none;animation:laser .7s linear infinite alternate}
+@keyframes laser{to{top:calc(100% - 10px)}}
+/* leitura pela câmera do celular (foto da etiqueta: QR Code ou código de barras) */
+.cam{margin-top:10px;width:100%;height:48px;border:1px solid var(--borda-campo);border-radius:10px;background:var(--campo);color:var(--titulo);font-weight:700;font-size:15.5px;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer}
+.cam svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cam[aria-busy="true"]{opacity:.6}
+.cam-in{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+/* cards do menu e telas de conclusão */
+.mkpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mkpi{background:var(--cartao);border:1px solid var(--borda-suave);border-left:4px solid var(--cinza-claro);border-radius:10px;padding:10px 12px;box-shadow:var(--sombra)}
+.mkpi span{display:block;font-size:12.5px;color:var(--texto-sec)}
+.mkpi b{font-size:22px;color:var(--titulo);line-height:1.2}
+.mkpi.at{border-left-color:var(--atencao)} .mkpi.ok{border-left-color:var(--verde)}
+.fim{text-align:center;padding-top:22px}
+.fim .ok-ic{width:72px;height:72px;border-radius:50%;background:var(--verde);color:#fff;display:grid;place-items:center;margin:0 auto;animation:pop .45s ease-out}
+.fim .ok-ic svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+@keyframes pop{from{transform:scale(0)}}
+.fim .rot{font-size:15px;color:var(--texto-sec);margin:12px 0 0}
+.fim .num{font-size:32px;font-weight:700;color:var(--titulo);line-height:1.15}
+.fim .det{text-align:left;margin:14px 0}
+.fim .nota{font-size:14px;margin-top:10px;text-align:left}
+.ou{font-size:13px;color:var(--texto-sec);text-align:center;margin:10px 0}
+.itens{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.it{border:1px solid var(--borda-suave);background:var(--campo);border-radius:10px;padding:10px 12px;text-align:left;cursor:pointer;position:relative}
+.it b{display:block;font-size:15px;color:var(--titulo)}
+.it span{font-size:12px;color:var(--texto-sec)}
+.it.on{border-color:var(--primario);background:var(--sel-fundo);box-shadow:inset 0 0 0 1px var(--primario)}
+.it.feito{border-left:4px solid var(--verde)}
+.it .ck{position:absolute;top:8px;right:10px;font-size:13px;font-weight:700;color:var(--ok-texto)}
+.sel{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.sel h3{margin:0;font-size:21px;color:var(--titulo)}
+.sel .cod{font-size:13px;color:var(--texto-sec)}
+.saldo{text-align:right}
+.saldo b{font-size:30px;display:block;line-height:1;color:var(--titulo)}
+.saldo span{font-size:12px;color:var(--texto-sec)}
+.qtd{display:flex;align-items:center;gap:10px;margin-top:14px}
+.qtd button{width:54px;height:54px;border-radius:10px;border:1px solid var(--borda-campo);background:var(--campo);font-size:26px;cursor:pointer;color:var(--titulo);flex:none}
+.qtd input{flex:1;min-width:0;height:54px;text-align:center;font-size:24px;font-weight:700;border:1px solid var(--borda-campo);border-radius:10px;background:var(--campo)}
+.aviso{font-size:14px;border-radius:8px;padding:10px 12px;margin-top:12px;border-left:4px solid}
+.aviso.err{background:rgba(206,14,45,.07);color:var(--err-texto);border-color:var(--vermelho)}
+.aviso.info{background:rgba(232,119,34,.08);color:var(--atencao-texto);border-color:var(--atencao)}
+.aviso.ok{background:rgba(61,174,43,.1);color:var(--ok-texto);border-color:var(--verde)}
+.lista{display:flex;flex-direction:column}
+.ln{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--borda-suave);font-size:15px}
+.ln:first-child{border-top:0}
+.ln small{display:block;color:var(--texto-sec);font-size:12px}
+.ln .q{font-weight:700;white-space:nowrap;color:var(--titulo);text-align:right}
+.ln .x{background:none;border:0;color:var(--texto-sec);font-size:20px;width:36px;height:36px;cursor:pointer;flex:none}
+.tag{font-size:11px;border-radius:20px;padding:2px 8px;margin-left:6px;font-weight:700;white-space:nowrap}
+.tag.col{background:rgba(61,174,43,.14);color:var(--ok-texto)}
+.tag.pai{background:var(--sel-fundo);color:var(--titulo)}
+.chip{display:inline-block;font-size:12px;border-radius:20px;padding:2px 9px;font-weight:700;white-space:nowrap}
+.chip.ok{background:rgba(61,174,43,.14);color:var(--ok-texto)}
+.chip.err{background:rgba(206,14,45,.09);color:var(--err-texto)}
+.chip.neu{background:var(--fundo-2);color:var(--texto-sec)}
+.ln.nova{animation:nova 2.4s ease}
+@keyframes nova{0%{background:rgba(61,174,43,.25)}100%{background:transparent}}
+.vazio{color:var(--texto-sec);font-size:14px;margin:0}
+/* inventário */
+.prog{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.prog b{font-size:24px;color:var(--titulo)}
+.barra-p{height:8px;border-radius:8px;background:var(--fundo-2);overflow:hidden;margin-top:8px}
+.barra-p i{display:block;height:100%;background:var(--verde);border-radius:8px;transition:width .3s}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.kpi{background:var(--fundo-2);border-radius:10px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:22px;color:var(--titulo);line-height:1.1}
+.kpi span{font-size:12px;color:var(--texto-sec)}
+.dif{font-weight:700}
+.dif.neg{color:var(--err-texto)}
+.dif.pos{color:var(--atencao-texto)}
+.dif.zero{color:var(--ok-texto)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(160px);background:var(--azul);color:#fff;padding:12px 18px;border-radius:10px;border-left:4px solid var(--verde);font-weight:500;max-width:92%;width:max-content;transition:transform .25s;z-index:20;text-align:center;box-shadow:0 14px 30px -14px rgba(0,58,93,.45)}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.toast.err{border-left-color:var(--vermelho)}
+.estado{padding:48px 24px;text-align:center;color:var(--texto-sec)}
+:focus-visible{outline:2px solid var(--verde);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="estado">Conectando ao banco do painel…</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+"use strict";
+/* Coletor — Controle de Insumos (Rede ANCORA). Grava no MESMO banco do painel e usa as MESMAS regras:
+   Retirada   = "Requisição de saída" do painel (coleção saidas)
+   Inventário = "Contagem semanal" do painel (coleção contagens: todos os insumos, controle × contadas)
+   Entrada    = "Nova entrada" do painel (coleção entradas: solicitação ou avulsa, NF, conferente, quantidade conferida)
+   Saldo      = auditoria + entradas conferidas − saídas; Separação, Check-out e Check-in descontam o consumo do sistema
+                (Análise Operacional e WP6, com 5% de perda), lido do próprio painel (app.js e config/historico).
+   Login ANCORA ID simulado nesta versão. */
+const MODELOS = [
+  {id:"sep",    nome:"Separação",            curto:"Separação",        un:"bobina",  cod:"INS-SEP",    tipo:"etq"},
+  {id:"cout",   nome:"Check-out / Crossdocking", curto:"Check-out",    un:"bobina",  cod:"INS-CHOUT",  tipo:"etq", etqBob:500},
+  {id:"pal",    nome:"Palete",               curto:"Palete",           un:"bobina",  cod:"INS-PALE",   tipo:"etq"},
+  {id:"cin",    nome:"Check-in",             curto:"Check-in",         un:"bobina",  cod:"INS-CHIN",   tipo:"etq"},
+  {id:"frag",   nome:"Frágil",               curto:"Frágil",           un:"bobina",  cod:"INS-FRAG",   tipo:"mat"},
+  {id:"kraft",  nome:"Papel Kraft",          curto:"Papel Kraft",      un:"rolo",    cod:"INS-KRAFT",  tipo:"mat"},
+  {id:"fitap",  nome:"Fita Rede ANCORA",     curto:"Fita Rede ANCORA", un:"rolo",    cod:"INS-FITPER", tipo:"mat"},
+  {id:"stretch",nome:"Filme stretch",        curto:"Filme stretch",    un:"unidade", cod:"INS-STRE",   tipo:"mat"},
+  {id:"fitat",  nome:"Fita transparente",    curto:"Fita transparente",un:"rolo",    cod:"INS-FITTRA", tipo:"mat"},
+  {id:"ribbon", nome:"Ribbon",               curto:"Ribbon",           un:"caixa",   cod:"INS-RIBB",   tipo:"mat"}
+];
+const MOD = Object.fromEntries(MODELOS.map(m=>[m.id,m]));
+const POR_COD = Object.fromEntries(MODELOS.map(m=>[m.cod,m]));
+const UN = {bobina:["bobina","bobinas"], rolo:["rolo","rolos"], caixa:["caixa","caixas"], unidade:["unidade","unidades"]};
+const qtdTxt = (m,n) => n+" "+(n===1?UN[m.un][0]:UN[m.un][1]);
+const plural = (n,a,b) => n===1 ? a : b;
+const FILIAIS = [
+  {id:"mcz",nome:"Maceió",uf:"AL"},{id:"bsb",nome:"Brasília",uf:"DF"},{id:"cari",nome:"Cariacica",uf:"ES"},
+  {id:"gyn",nome:"Goiânia",uf:"GO"},{id:"bh",nome:"Belo Horizonte",uf:"MG"},{id:"cg",nome:"Campo Grande",uf:"MS"},
+  {id:"vg",nome:"Várzea Grande",uf:"MT"},{id:"ana",nome:"Ananindeua",uf:"PA"},{id:"rec",nome:"Recife",uf:"PE"},
+  {id:"sjp",nome:"São José dos Pinhais",uf:"PR"},{id:"penha",nome:"Penha",uf:"RJ"},{id:"ind",nome:"Indaial",uf:"SC"}
+];
+const FIL = Object.fromEntries(FILIAIS.map(f=>[f.id,f]));
+/* Quem troca de filial (decisão do usuário, 16/12/2026): só a gestão nacional, isto é, o dono do painel e os três analistas abaixo.
+   Os demais entram presos à filial do pré-cadastro (coleção colaboradores), comparando o nome da conta corporativa. */
+const ADMINS = ["yuri belchior","wesley silva","arthur santos","joao lima"];
+const normNome = s => String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+
+/* ---------- Regras de leitura do painel ---------- */
+const CORTE_MT_ES = "2026-12-02T15:00:00Z";
+function normalizar(o){
+  if(!o) return o;
+  if(o.filial==="vg" && (o.em||"") < CORTE_MT_ES) o = {...o, filial:"cari"};
+  if(o.modelo==="cross") o = {...o, modelo:"cout"};
+  if(o.itens && o.itens.cross){ const it = {...o.itens}; if(!it.cout) it.cout = it.cross; delete it.cross; o = {...o, itens:it}; }
+  return o;
+}
+const filialDe = e => e.filial || "cari";
+const DIA = 864e5;
+const hojeLocal = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const br = s => s ? s.slice(8,10)+"/"+s.slice(5,7)+"/"+s.slice(0,4) : "—";
+const hora = s => { try{ const d = new Date(s); return d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+" às "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}); }catch(e){ return ""; } };
+const inteiro = (t, minimo) => { if(t==="" || t==null) return null; const n = Number(t); return Number.isInteger(n) && n>=minimo ? n : NaN; };
+
+/* ---------- Consumo do sistema (mesma conta do painel: consumoSis) ---------- */
+const SIS = {HIST:null, WP6:null, REF:{uf:{}}, REF_MESES:[], pronto:false, falhou:false};
+const DP_ETQ = 4, FATOR_PERDA = 1.05;
+const etqBob = mid => (MOD[mid] && MOD[mid].etqBob) || 1000;
+const fimMesRef = k => new Date(Date.UTC(+k.slice(0,4), +k.slice(5,7), 0)).toISOString().slice(0,10);
+const mesAntesRef = (k,n) => new Date(Date.UTC(+k.slice(0,4), +k.slice(5,7)-1-n, 1)).toISOString().slice(0,7);
+function montarRef(){
+  const H = SIS.HIST, ult = `${H.ultimo.slice(0,4)}-${H.ultimo.slice(4,6)}-${H.ultimo.slice(6,8)}`;
+  const refMes = fimMesRef(ult.slice(0,7)) === ult ? ult.slice(0,7) : mesAntesRef(ult.slice(0,7), 1);
+  SIS.REF_MESES = [mesAntesRef(refMes,2), mesAntesRef(refMes,1), refMes];
+  SIS.REF.uf = {};
+  for(const [uf, meses] of Object.entries(H.mes)){
+    const xs = SIS.REF_MESES.map(k=>meses[k]).filter(Boolean); if(!xs.length) continue;
+    const s = i => xs.reduce((t,x)=>t+x[i],0);
+    SIS.REF.uf[uf] = {pedN:s(0), pedC:s(1), volN:s(2), volC:s(3), dias:s(4)};
+  }
+  if(SIS.WP6) for(const [uf, meses] of Object.entries(SIS.WP6.mes||{})){
+    const ks = SIS.REF_MESES.filter(k=>meses[k]); if(!ks.length || !SIS.REF.uf[uf]) continue;
+    const s = i => ks.reduce((t,k)=>t+meses[k][i],0);
+    Object.assign(SIS.REF.uf[uf], {dpN:s(0), dpC:s(1), dpDias:s(2)});
+  }
+}
+function usarHistorico(d){
+  if(!d || !/^\d{8}$/.test(d.ultimo||"") || !d.mes || !d.sem || typeof d.mes !== "object") return false;
+  if(d.base !== "os") return false;
+  if(SIS.HIST && d.ultimo < SIS.HIST.ultimo) return false;
+  SIS.HIST = {base:d.base, ultimo:d.ultimo, mes:d.mes, sem:d.sem, dia:(d.dia && typeof d.dia==="object") ? d.dia : (SIS.HIST ? SIS.HIST.dia : {})};
+  montarRef(); return true;
+}
+function refEtq(mid, f){
+  const r = FIL[f] && SIS.REF.uf[FIL[f].uf]; if(!r) return null;
+  if(mid==="sep")  return {t:(r.pedN+r.pedC)/r.dias};
+  if(mid==="cout") return {t:(r.volN+r.volC)/r.dias};
+  if(mid==="cin" && r.dpN!=null) return {t:(r.dpN+r.dpC)*DP_ETQ/r.dpDias};
+  return null;
+}
+function consumoSis(mid, f){
+  if(!SIS.HIST) return null;
+  const a = audDe(f); if(!a || !FIL[f] || a.virtual) return null;
+  const ref = refEtq(mid, f); if(!ref) return null;
+  const uf = FIL[f].uf, hd = SIS.HIST.dia && SIS.HIST.dia[uf]; if(!hd) return null;
+  let etq = 0;
+  if(mid==="sep" || mid==="cout"){ for(const [k,v] of Object.entries(hd)) if(k>a.data) etq += (mid==="sep" ? v[0]+v[1] : v[2]+v[3])*FATOR_PERDA; }
+  else if(mid==="cin"){
+    const W = SIS.WP6, wd = W && W.dia && W.dia[uf]; if(!wd) return null;
+    for(const [k,v] of Object.entries(wd)) if(k>a.data && k<=W.fim) etq += (v[0]+v[1])*DP_ETQ*FATOR_PERDA;
+    for(const k of Object.keys(hd)) if(k>a.data && k>W.fim) etq += ref.t*FATOR_PERDA;
+  } else return null;
+  return etq/etqBob(mid);
+}
+const abateSis = (mid, f) => consumoSis(mid, f) != null;
+// Lê do próprio painel o histórico embutido e o WP6 (mesma fonte de dados, sem cópia)
+async function carregarBaseSistema(){
+  try{
+    const txt = await (await fetch("app.js", {cache:"no-store"})).text();
+    const h = txt.match(/^let HIST = (\{.*\});\s*$/m), w = txt.match(/^const WP6 = (\{.*\});\s*$/m);
+    if(w) SIS.WP6 = JSON.parse(w[1]);
+    if(h){ const d = JSON.parse(h[1]); if(!SIS.HIST || d.ultimo > SIS.HIST.ultimo) SIS.HIST = {base:d.base, ultimo:d.ultimo, mes:d.mes, sem:d.sem, dia:d.dia||{}}; }
+    if(SIS.HIST) montarRef();
+    SIS.pronto = true;
+  }catch(e){ SIS.falhou = true; SIS.pronto = true; }
+  atualizar();
+}
+
+/* ---------- Estado ---------- */
+const S = {db:null, user:null, uid:null, nome:"", podeEscrever:true, logado:false, filial:null, tela:"login",
+  auds:{}, audCfg:null, entradas:[], saidas:[], contagens:[], compras:[], compraSt:{},
+  admin:false, filialFixa:null, colabs:[], ok:{auds:false, entradas:false, saidas:false, contagens:false, compras:false}, online:true, salvando:false, vistas:null,
+  ret:{sel:null, q:1},
+  inv:{sel:null, q:"", cont:{}},
+  nf:{sol:"", num:"", conf:"", sel:null, q:1, itens:{}}};
+const lsGet = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
+const lsSet = (k,v) => { try{ v==null ? localStorage.removeItem(k) : localStorage.setItem(k, v); }catch(e){} };
+{ const f = lsGet("coletor-filial"); if(f && FIL[f]) S.filial = f; }
+try{ if(sessionStorage.getItem("coletor-entrou")==="1"){ S.logado = true; S.tela = S.filial ? "menu" : "filial"; } }catch(e){}
+
+const audDe = f => S.auds[f] || (f==="cari" ? S.audCfg : null);
+const depoisDaAud = (e, f) => { const a = audDe(f); return a && filialDe(e)===f && e.em > a.em; };
+function saldo(mid, f){
+  f = f || S.filial; const a = audDe(f); if(!a) return null;
+  const base = (a.itens && a.itens[mid] && a.itens[mid].c2) || 0;
+  const ent = S.entradas.filter(e=>depoisDaAud(e,f) && e.modelo===mid).reduce((t,e)=>t+(e.conferidas||0),0);
+  const cs = consumoSis(mid, f);
+  const sai = cs!=null ? Math.round(cs) : S.saidas.filter(e=>depoisDaAud(e,f) && e.modelo===mid).reduce((t,e)=>t+(e.qtd||0),0);
+  return Math.max(0, base + ent - sai);
+}
+const ehSis = mid => ["sep","cout","cin"].includes(mid);
+const pronto = () => Object.values(S.ok).every(Boolean) && SIS.pronto;
+function bloqueio(){
+  if(!pronto()) return "Carregando os registros do painel…";
+  if(!audDe(S.filial)) return `A Filial ${FIL[S.filial].uf} ainda não tem auditoria inicial no painel. O painel exige a auditoria antes de lançar entradas, saídas e contagens.`;
+  if(!S.podeEscrever) return "Você tem acesso só de leitura ao painel: peça acesso de edição para registrar.";
+  return "";
+}
+
+/* ---------- Solicitações de compra (mesmas regras do painel) ---------- */
+function solGrupos(){
+  const grupos = new Map();
+  for(const c of S.compras){ const k = c.grupo || c.em;
+    if(!grupos.has(k)) grupos.set(k, {k, filial:filialDe(c), data:c.data, em:c.em||"", itens:[]});
+    grupos.get(k).itens.push(c); }
+  const lista = [...grupos.values()].sort((a,b)=>a.em.localeCompare(b.em));
+  lista.forEach((g,i)=>{ g.n = String(i+1).padStart(4,"0"); });
+  return lista.reverse();
+}
+const solPedido = g => { const s = {}; g.itens.forEach(c=>{ s[c.modelo] = (s[c.modelo]||0) + (c.qtd||0); }); return s; };
+const solRecebido = k => { const r = {}; for(const e of S.entradas) if(e.sol===k) r[e.modelo] = (r[e.modelo]||0) + (e.conferidas||0); return r; };
+function statusSolAuto(g){
+  if(S.compraSt[g.k] && S.compraSt[g.k].status==="cancelada") return "cancelada";
+  const sol = solPedido(g), rec = solRecebido(g.k), ids = Object.keys(sol);
+  if(ids.length && ids.every(m=>(rec[m]||0) >= sol[m])) return "atendida";
+  return ids.some(m=>rec[m]>0) ? "parcial" : "pendente";
+}
+const solAbertas = () => solGrupos().filter(g=>g.filial===S.filial && ["pendente","parcial"].includes(statusSolAuto(g)));
+const solSel = () => { const k = S.nf.sol; return k && k!=="avulsa" ? solGrupos().find(g=>g.k===k) || null : null; };
+const faltaSol = g => { if(!g) return null; const s = solPedido(g), r = solRecebido(g.k), f = {}; for(const m in s) f[m] = Math.max(0, s[m]-(r[m]||0)); return f; };
+function chipConfronto(mid, c, fSol){
+  if(!fSol || !c) return null;
+  const fs = mid in fSol ? fSol[mid] : null;
+  if(fs==null) return el("span",{class:"chip err"},"Fora da solicitação");
+  return c===fs ? el("span",{class:"chip ok"},"Completo") : c<fs ? el("span",{class:"chip err"},`Faltam ${fs-c}`) : el("span",{class:"chip err"},`${c-fs} acima`);
+}
+
+/* ---------- Utilidades de tela ---------- */
+const $ = id => document.getElementById(id);
+const el = (tag, attrs, ...filhos) => { const n = document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs||{})){ if(k==="class") n.className = v; else if(k.startsWith("on")) n.addEventListener(k.slice(2), v); else if(v!==false && v!=null) n.setAttribute(k, v===true?"":v); }
+  for(const f of filhos.flat()){ if(f==null || f===false) continue; n.append(f.nodeType ? f : document.createTextNode(String(f))); }
+  return n; };
+let toastT; function toast(msg, err){ const t = $("toast"); t.textContent = msg; t.classList.toggle("err", !!err); t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove("on"), 3800); }
+const SVG = {
+  voltar:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
+  entrar:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg>',
+  retirada:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7 8.5l5-5 5 5M4 16v4h16v-4"/></svg>',
+  inventario:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2M9 14l2 2 4-4"/></svg>',
+  nota:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2zM9 7h1M9 13h6M13 17h2"/></svg>',
+  sair:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3M16 17l5-5-5-5M21 12H9"/></svg>',
+  camera:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>',
+  check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>',
+  salvar:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>'
+};
+const svg = k => { const s = document.createElement("span"); s.style.display = "contents"; s.innerHTML = SVG[k]; return s; };
+function barra(titulo, sub, voltar){
+  return el("header",{class:"barra"},
+    voltar ? el("button",{class:"voltar","aria-label":"Voltar",onclick:voltar}, svg("voltar")) : el("img",{src:"img/Logotipo_Oficial_Rede_ANCORA.png", alt:"Rede ANCORA"}),
+    el("h1",{}, titulo, sub ? el("span",{class:"sub"}, sub) : null),
+    el("span",{class:"sinc"+(S.online?"":" off"), title:"Ligado ao banco do painel Controle de Insumos"}, el("i"), S.online ? "Sincronizado" : "Sem conexão"));
+}
+const subFil = () => { const f = FIL[S.filial]; return `Filial ${f.uf} · ${f.nome}`; };
+const irPara = t => { S.tela = t; render(); window.scrollTo(0,0); const i = $("scan"); if(i) i.focus({preventScroll:true}); };
+function mostrar(id){ const c = $(id); if(c) c.scrollIntoView({block:"center"}); }
+function campoScan(aoLer){
+  const ler = txt => { const c = String(txt||"").trim().toUpperCase(), m = POR_COD[c];
+    if(!m){ toast(`Código não reconhecido: ${c || "vazio"}`, true); return; } aoLer(m.id); };
+  // Celular: a página não pode abrir a câmera ao vivo, então a câmera do aparelho tira uma foto da etiqueta e o app lê o código da foto
+  const foto = el("input",{type:"file", accept:"image/*", capture:"environment", class:"cam-in", tabindex:"-1", "aria-hidden":"true",
+    onchange: async ev=>{ const f = ev.target.files && ev.target.files[0]; ev.target.value = ""; if(!f) return;
+      const b = $("btn-cam"); if(b){ b.setAttribute("aria-busy","true"); b.lastChild.textContent = "Lendo a foto…"; }
+      let txt = null; try{ txt = await lerCodigoDaFoto(f); }catch(e){}
+      if(b){ b.removeAttribute("aria-busy"); b.lastChild.textContent = "Ler QR Code pela câmera"; }
+      if(txt) ler(txt); else toast("Não achei o código na foto. Chegue mais perto da etiqueta e tente de novo.", true); }});
+  return el("div",{},
+    el("div",{class:"scan"}, el("input",{id:"scan", inputmode:"text", autocomplete:"off", autocapitalize:"characters", spellcheck:"false", placeholder:"Bipe a etiqueta do insumo", "aria-label":"Código do insumo",
+      onkeydown:ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); const v = ev.target.value; ev.target.value = ""; ler(v); } }})),
+    foto,
+    el("button",{type:"button", class:"cam", id:"btn-cam", onclick:()=>foto.click()}, svg("camera"), el("span",{},"Ler QR Code pela câmera")));
+}
+// Lê QR Code (e código de barras, onde o aparelho souber) de uma foto. Usa o leitor do próprio navegador; se não houver, o jsQR.
+let jsQRpronto = null;
+const carregarJsQR = () => jsQRpronto || (jsQRpronto = new Promise((ok, erro)=>{ const s = document.createElement("script");
+  s.src = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"; s.onload = ()=>ok(window.jsQR); s.onerror = ()=>{ jsQRpronto = null; erro(); }; document.head.append(s); }));
+async function lerCodigoDaFoto(arquivo){
+  const img = await createImageBitmap(arquivo);
+  const tentar = async lado => {
+    const k = Math.min(1, lado / Math.max(img.width, img.height)), w = Math.round(img.width*k), h = Math.round(img.height*k);
+    const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const ctx = cv.getContext("2d", {willReadFrequently:true}); ctx.drawImage(img, 0, 0, w, h);
+    if("BarcodeDetector" in window){ try{
+      const det = new BarcodeDetector({formats:["qr_code","code_128","code_39","ean_13"]}), r = await det.detect(cv);
+      const ok = r.find(x=>POR_COD[String(x.rawValue||"").trim().toUpperCase()]) || r[0]; if(ok) return ok.rawValue; }catch(e){} }
+    const jsQR = await carregarJsQR(), d = ctx.getImageData(0, 0, w, h), q = jsQR(d.data, w, h, {inversionAttempts:"attemptBoth"});
+    return q ? q.data : null;
+  };
+  try{ return (await tentar(1200)) || (await tentar(2000)) || (await tentar(700)); } finally { if(img.close) img.close(); }
+}
+function gradeInsumos(selId, aoEscolher, extra){
+  return el("div",{class:"itens"}, MODELOS.map(x=>{ const e = extra ? extra(x) : {};
+    return el("button",{class:"it"+(x.id===selId?" on":"")+(e.feito?" feito":""), onclick:()=>aoEscolher(x.id)}, el("b",{},x.curto), el("span",{}, e.sub || x.cod), e.ck ? el("span",{class:"ck"}, e.ck) : null); }));
+}
+function seletorQtd(valor, aoMudar, rotulo, min){
+  return el("div",{class:"qtd"},
+    el("button",{type:"button","aria-label":"Menos", onclick:()=>{ const n = Math.max(min, (Number($("qtd").value)||0)-1); $("qtd").value = n; aoMudar(n); }},"−"),
+    el("input",{id:"qtd", type:"number", inputmode:"numeric", min:String(min), step:"1", value:valor==null?"":String(valor), "aria-label":rotulo, oninput:ev=>aoMudar(ev.target.value==="" ? "" : Number(ev.target.value))}),
+    el("button",{type:"button","aria-label":"Mais", onclick:()=>{ const n = (Number($("qtd").value)||0)+1; $("qtd").value = n; aoMudar(n); }},"+"));
+}
+const avisoBloq = b => el("div",{class:"card"}, el("div",{class:"aviso info", style:"margin-top:0"}, b));
+
+/* ---------- Telas ---------- */
+function telaLogin(){
+  return el("div",{class:"lg"},
+    el("div",{class:"lg-foto", role:"img", "aria-label":"Equipe da Rede ANCORA conferindo bobinas de etiquetas no armazém"}),
+    el("section",{class:"lg-texto"},
+      el("img",{src:"img/Logotipo_Oficial_Rede_ANCORA.png", alt:"Rede ANCORA"}),
+      el("div",{},
+        el("p",{class:"lg-selo"},"Coletor · Controle de Insumos"),
+        el("h2",{},"Retirada, inventário e entrada de nota na palma da mão."),
+        el("p",{class:"lg-sub"},"Entre com a sua conta corporativa da Rede ANCORA para operar a sua filial."),
+        el("button",{class:"lg-entrar", onclick:()=>{ S.logado = true; try{ sessionStorage.setItem("coletor-entrou","1"); }catch(e){} irPara(S.filial ? "menu" : "filial"); }}, svg("entrar"), "Entrar com ANCORA ID"),
+        el("p",{class:"lg-nota"},"O acesso pelo ANCORA ID entra quando a TI cadastrar o aplicativo. Os registros já vão para o mesmo banco do painel.")),
+      el("div",{class:"lg-pe"}, el("i"), "Rede ANCORA · Logística Nacional")));
+}
+function telaFilial(){
+  const sel = el("select",{class:"fil", id:"fil-sel", "aria-label":"Filial"}, el("option",{value:""},"Selecione a filial"),
+    FILIAIS.map(f=>el("option",{value:f.id, selected: f.id===S.filial}, `Filial ${f.uf} · ${f.nome}`)));
+  if(!S.admin && S.filial && (S.filialFixa || S.tela==="filial")){ S.tela = "menu"; return telaMenu(); }
+  return [barra("Filial", "Onde você está operando", S.filial && S.admin ? ()=>irPara("menu") : null),
+    el("main",{}, el("div",{class:"card"}, el("p",{class:"tit"},"Filial"), sel,
+      el("div",{style:"height:14px"}),
+      el("button",{class:"prim", onclick:()=>{ const v = $("fil-sel").value; if(!v){ toast("Escolha a filial.", true); return; }
+        if(v!==S.filial){ S.ret = {sel:null, q:1}; S.nf = {sol:"", num:"", conf:S.nf.conf, sel:null, q:1, itens:{}}; }
+        S.filial = v; lsSet("coletor-filial", v); carregarRascunho(); irPara("menu"); }},"Continuar")))];
+}
+function telaMenu(){
+  const cs = S.contagens.filter(e=>filialDe(e)===S.filial), ultC = cs.length ? cs[cs.length-1] : null;
+  const nCont = Object.keys(S.inv.cont).length, nAb = pronto() ? solAbertas().length : 0;
+  return [barra("Coletor de Insumos", subFil()),
+    el("main",{},
+      el("p",{class:"ola"}, "Olá", S.nome ? [", ", el("b",{}, S.nome.split(" ")[0])] : "", ". Selecione a operação."),
+      (()=>{ const hoje = hojeLocal(), feitaHoje = cs.some(e=>e.data===hoje), cont = feitaHoje && !nCont ? MODELOS.length : nCont;
+        return el("div",{class:"mkpis"},
+          el("div",{class:"mkpi "+(cont===MODELOS.length?"ok":"")}, el("span",{},"Contados hoje"), el("b",{}, pronto() ? `${cont} de ${MODELOS.length}` : "—")),
+          el("div",{class:"mkpi "+(nAb?"at":"ok")}, el("span",{},"Solicitações abertas"), el("b",{}, pronto() ? nAb : "—"))); })(),
+      el("button",{class:"opcao", onclick:()=>irPara("retirada")},
+        el("div",{class:"ic"}, svg("retirada")), el("div",{}, el("b",{},"Retirada"), el("span",{},"Registro de saída de material"))),
+      el("button",{class:"opcao", onclick:()=>irPara("inventario")},
+        el("div",{class:"ic"}, svg("inventario")), el("div",{}, el("b",{},"Inventário"), el("span",{},"Contagem e conferência de saldo")),
+        el("span",{class:"info"}, nCont ? `${nCont} de ${MODELOS.length} contados` : ultC ? `última ${br(ultC.data).slice(0,5)}` : "")),
+      el("button",{class:"opcao", onclick:()=>irPara("entrada")},
+        el("div",{class:"ic"}, svg("nota")), el("div",{}, el("b",{},"Entrada de nota"), el("span",{},"Conferência de nota fiscal")),
+        el("span",{class:"info"}, nAb ? `${nAb} ${plural(nAb,"solicitação aberta","solicitações abertas")}` : "")),
+      S.admin ? el("button",{class:"sec", onclick:()=>irPara("filial")},"Trocar filial") : null,
+      el("button",{class:"sair", onclick:sair}, svg("sair"), "Sair"))];
+}
+
+// Sair: encerra a sessão do coletor e volta para a tela inicial (login). Limpa o que estava em andamento na nota e na retirada.
+function sair(){
+  if(Object.keys(S.nf.itens).length && !confirm("Há itens na nota que ainda não foram registrados. Sair mesmo assim?")) return;
+  try{ sessionStorage.removeItem("coletor-entrou"); }catch(e){}
+  S.logado = false; S.ret = {sel:null, q:1}; S.nf = {sol:"", num:"", conf:S.nf.conf, sel:null, q:1, itens:{}};
+  S.tela = "login"; render(); window.scrollTo(0,0);
+}
+
+/* ----- Tela de conclusão (requisição, contagem, nota) ----- */
+function telaFim(){
+  const f = S.fim; if(!f){ S.tela = "menu"; return telaMenu(); }
+  return [barra(f.titulo, subFil(), ()=>irPara("menu")),
+    el("main",{}, el("div",{class:"card fim"},
+      el("div",{class:"ok-ic"}, svg("check")),
+      el("p",{class:"rot"}, f.rotulo),
+      el("div",{class:"num"}, f.numero),
+      el("div",{class:"lista det"}, f.linhas.map(l=>el("div",{class:"ln"}, el("div",{}, l[0], l[2] ? el("small",{}, l[2]) : null), el("span",{class:"q"}, l[1])))),
+      f.nota ? el("div",{class:"aviso "+(f.notaTipo||"info")}, f.nota) : null,
+      el("div",{style:"height:14px"}),
+      el("button",{class:"prim", onclick:()=>{ S.fim = null; irPara(f.de); }}, f.denovo),
+      el("div",{style:"height:10px"}),
+      el("button",{class:"sec", onclick:()=>{ S.fim = null; irPara("menu"); }},"Voltar ao menu")))];
+}
+
+/* ----- Retirada ----- */
+function ultimasSaidas(){
+  const minhas = S.saidas.filter(e=>filialDe(e)===S.filial).slice(-6).reverse();
+  const antes = S.vistas; S.vistas = new Set(S.saidas.map(e=>e.id));
+  return el("div",{class:"card"}, el("p",{class:"tit"},"Últimas retiradas desta filial"),
+    minhas.length ? el("div",{class:"lista"}, minhas.map(e=>{ const m = MOD[e.modelo];
+      return el("div",{class:"ln"+(antes && !antes.has(e.id) ? " nova" : "")},
+        el("div",{}, m ? m.curto : e.modelo, e.origem==="coletor" ? el("span",{class:"tag col"},"coletor") : el("span",{class:"tag pai"},"painel"), el("small",{}, hora(e.em))),
+        el("span",{class:"q"}, m ? qtdTxt(m, e.qtd||0) : (e.qtd||0))); }))
+    : el("p",{class:"vazio"},"Nenhuma retirada registrada ainda."));
+}
+function retFalta(){ const r = S.ret, m = MOD[r.sel]; if(!m) return null; const s = saldo(m.id); return !abateSis(m.id, S.filial) && s!=null && r.q > s ? s : null; }
+function telaRetirada(){
+  const r = S.ret, m = r.sel ? MOD[r.sel] : null, b = bloqueio(), cont = [];
+  if(b) cont.push(avisoBloq(b));
+  else {
+    const escolher = id => { r.sel = id; r.q = 1; render(); mostrar("card-q"); const q = $("qtd"); if(q){ q.focus({preventScroll:true}); q.select(); } };
+    cont.push(el("div",{class:"card"}, el("p",{class:"tit"},"1. Insumo"), campoScan(escolher), el("p",{class:"ou"},"ou toque no insumo"), gradeInsumos(r.sel, escolher)));
+    if(m){
+      const s = saldo(m.id), sis = abateSis(m.id, S.filial);
+      cont.push(el("div",{class:"card", id:"card-q"},
+        el("p",{class:"tit"},"2. Quantidade"),
+        el("div",{class:"sel"}, el("div",{}, el("h3",{}, m.nome), el("span",{class:"cod"}, m.cod)),
+          el("div",{class:"saldo"}, el("b",{id:"saldo-n"}, s==null?"—":s), el("span",{}, UN[m.un][1]+" em estoque"))),
+        seletorQtd(r.q, v=>{ r.q = v; atualizarRet(); }, "Quantidade", 1),
+        sis ? el("div",{class:"aviso info"},"Etiqueta abatida pelo consumo do sistema: a retirada fica registrada como controle e não desconta o estoque, igual ao painel.") : null,
+        el("div",{class:"aviso err", id:"erro-q", hidden:true}),
+        el("div",{style:"height:14px"}),
+        el("button",{class:"prim", id:"btn-reg", onclick:registrarRetirada}, svg("salvar"), el("span",{id:"btn-txt"},"Registrar retirada"))));
+    }
+  }
+  cont.push(ultimasSaidas());
+  return [barra("Retirada", subFil(), ()=>irPara("menu")), el("main",{}, cont)];
+}
+function atualizarRet(){
+  const r = S.ret, b = $("btn-reg"); if(!b) return;
+  const f = retFalta(), inval = !Number.isInteger(r.q) || r.q < 1;
+  b.disabled = inval || f!=null || S.salvando || !!bloqueio();
+  $("btn-txt").textContent = S.salvando ? "Registrando…" : "Registrar retirada";
+  const e = $("erro-q"); e.hidden = f==null; e.textContent = f!=null ? `Saldo insuficiente: há ${f} em estoque.` : "";
+  const n = $("saldo-n"); if(n && r.sel){ const s = saldo(r.sel); n.textContent = s==null?"—":s; }
+}
+async function registrarRetirada(){
+  const r = S.ret, m = MOD[r.sel]; if(!m || S.salvando || bloqueio()) return;
+  if(!Number.isInteger(r.q) || r.q<1 || retFalta()!=null){ atualizarRet(); return; }
+  S.salvando = true; atualizarRet();
+  const nReq = String(new Set(S.saidas.map(e=>e.grupo || e.em || e.id)).size + 1).padStart(4,"0");
+  const sis = abateSis(m.id, S.filial), sAntes = saldo(m.id);
+  try{
+    await S.db.collection("saidas").add({filial:S.filial, grupo:"rq-"+Date.now().toString(36), em:new Date().toISOString(), data:hojeLocal(), modelo:m.id, qtd:r.q, por:S.uid, origem:"coletor"});
+    S.fim = {de:"retirada", titulo:"Retirada", rotulo:"Requisição registrada", numero:"#"+nReq, denovo:"Nova retirada",
+      linhas:[[m.nome, qtdTxt(m,r.q), m.cod], ["Saldo em estoque", sis ? "abatido pelo sistema" : (sAntes==null ? "—" : qtdTxt(m, Math.max(0, sAntes - r.q)))]],
+      nota: sis ? "Etiqueta descontada pelo consumo do sistema: a retirada fica como controle no painel." : null};
+    r.sel = null; r.q = 1; S.salvando = false; irPara("fim"); return;
+  }catch(e){ toast("Não foi possível registrar. Tente de novo.", true); }
+  S.salvando = false; render(); window.scrollTo(0,0); const i = $("scan"); if(i) i.focus({preventScroll:true});
+}
+
+/* ----- Inventário (contagem semanal do painel) ----- */
+const chaveRasc = () => "coletor-contagem-"+S.filial;
+function carregarRascunho(){ S.inv = {sel:null, q:"", cont:{}}; try{ const d = JSON.parse(lsGet(chaveRasc())||"null"); if(d && d.data===hojeLocal() && d.cont) S.inv.cont = d.cont; }catch(e){} }
+function salvarRascunho(){ const n = Object.keys(S.inv.cont).length; lsSet(chaveRasc(), n ? JSON.stringify({data:hojeLocal(), cont:S.inv.cont}) : null); }
+function resumoInv(){
+  let tc=0, tctl=0, divs=0; const N = MODELOS.length, feitos = Object.keys(S.inv.cont).length;
+  for(const [mid,n] of Object.entries(S.inv.cont)){ const ctl = saldo(mid) || 0; tc += n; tctl += ctl; if(n!==ctl) divs++; }
+  return {N, feitos, divs, ac: tctl ? Math.round(tc/tctl*100) : null};
+}
+function difEl(mid){
+  const n = S.inv.cont[mid]; if(n==null) return null; const d = n - (saldo(mid)||0);
+  return el("span",{class:"dif "+(d<0?"neg":d>0?"pos":"zero")}, d===0 ? "igual ao controle" : (d>0?"+":"")+d+" do controle");
+}
+function telaInventario(){
+  const v = S.inv, b = bloqueio(), cont = [];
+  if(b) cont.push(avisoBloq(b));
+  else {
+    const r = resumoInv(), m = v.sel ? MOD[v.sel] : null;
+    cont.push(el("div",{class:"card"},
+      el("div",{class:"prog"}, el("p",{class:"tit", style:"margin:0"},"Contagem de hoje"), el("b",{}, `${r.feitos} de ${r.N}`)),
+      el("div",{class:"barra-p"}, el("i",{style:`width:${Math.round(r.feitos/r.N*100)}%`})),
+      el("div",{class:"kpis"},
+        el("div",{class:"kpi"}, el("b",{}, r.feitos ? (r.ac==null?"—":r.ac+"%") : "—"), el("span",{},"acurácia")),
+        el("div",{class:"kpi"}, el("b",{}, r.feitos ? r.divs : "—"), el("span",{}, "divergências")),
+        el("div",{class:"kpi"}, el("b",{}, r.N - r.feitos), el("span",{}, "a contar"))),
+      el("p",{class:"vazio", style:"margin-top:10px"}, "Conte o físico de cada insumo. A diferença para o controle do painel aparece depois de informar a quantidade.")));
+    const escolher = id => { v.sel = id; v.q = v.cont[id] ?? ""; render(); mostrar("card-q"); const q = $("qtd"); if(q){ q.focus({preventScroll:true}); q.select(); } };
+    cont.push(el("div",{class:"card"}, el("p",{class:"tit"},"1. Insumo"), campoScan(escolher), el("p",{class:"ou"},"ou toque no insumo"),
+      gradeInsumos(v.sel, escolher, x=>{ const n = v.cont[x.id]; return n==null ? {} : {feito:true, ck:"✓", sub:`contado: ${n}`}; })));
+    if(m){
+      cont.push(el("div",{class:"card", id:"card-q"},
+        el("p",{class:"tit"},"2. Quantidade contada"),
+        el("div",{class:"sel"}, el("div",{}, el("h3",{}, m.nome), el("span",{class:"cod"}, m.cod)), el("div",{class:"saldo"}, el("span",{}, UN[m.un][1]), el("br"), difEl(m.id))),
+        seletorQtd(v.q, x=>{ v.q = x; const ok = Number.isInteger(x) && x>=0; $("btn-cont").disabled = !ok; }, "Quantidade contada", 0),
+        el("div",{style:"height:14px"}),
+        el("button",{class:"prim", id:"btn-cont", disabled: !(Number.isInteger(v.q) && v.q>=0), onclick:()=>{
+          if(!(Number.isInteger(v.q) && v.q>=0)) return;
+          v.cont[m.id] = v.q; salvarRascunho();
+          const prox = MODELOS.find(x=>v.cont[x.id]==null);
+          toast(`${m.curto}: ${qtdTxt(m, v.q)} contadas.`);
+          v.sel = null; v.q = ""; render();
+          if(prox){ window.scrollTo(0,0); const i = $("scan"); if(i) i.focus({preventScroll:true}); } else mostrar("card-fim");
+        }}, v.cont[m.id]!=null ? "Corrigir contagem" : "Confirmar contagem")));
+    }
+    const feitos = MODELOS.filter(x=>v.cont[x.id]!=null);
+    if(feitos.length){
+      const r2 = resumoInv(), completo = r2.feitos===r2.N;
+      cont.push(el("div",{class:"card", id:"card-fim"},
+        el("p",{class:"tit"},"Conferência"),
+        el("div",{class:"lista"}, feitos.map(x=>el("div",{class:"ln"},
+          el("div",{}, x.curto, el("small",{}, "controle ", saldo(x.id)||0)),
+          el("div",{class:"q"}, qtdTxt(x, v.cont[x.id]), el("small",{}, difEl(x.id)))))),
+        completo ? null : el("div",{class:"aviso info"}, `${plural(r2.N-r2.feitos,"Falta","Faltam")} ${r2.N-r2.feitos} ${plural(r2.N-r2.feitos,"insumo","insumos")}: o painel registra a contagem com todos os insumos.`),
+        completo && r2.ac!=null && r2.ac<90 ? el("div",{class:"aviso err"}, "Acurácia abaixo de 90%: revise as saídas antes de registrar.") : null,
+        el("div",{style:"height:14px"}),
+        el("button",{class:"prim", id:"btn-reg-cont", disabled: !completo || S.salvando, onclick:registrarContagem}, svg("salvar"), S.salvando ? "Registrando…" : "Registrar contagem"),
+        el("div",{style:"height:10px"}),
+        el("button",{class:"sec", onclick:()=>{ S.inv = {sel:null, q:"", cont:{}}; salvarRascunho(); render(); toast("Contagem limpa."); }},"Recomeçar contagem")));
+    }
+  }
+  return [barra("Inventário", subFil(), ()=>irPara("menu")), el("main",{}, cont)];
+}
+async function registrarContagem(){
+  const v = S.inv; if(S.salvando || bloqueio() || MODELOS.some(x=>v.cont[x.id]==null)) return;
+  const itens = {}; for(const m of MODELOS) itens[m.id] = {controle:saldo(m.id)||0, contadas:v.cont[m.id]};
+  S.salvando = true; render();
+  try{
+    await S.db.collection("contagens").add({filial:S.filial, em:new Date().toISOString(), data:hojeLocal(), itens, por:S.uid, origem:"coletor"});
+    let ctl=0, c=0; for(const k in itens){ ctl += itens[k].controle; c += itens[k].contadas; }
+    const ac = ctl ? Math.round(c/ctl*100) : 0, divs = MODELOS.filter(x=>itens[x.id].contadas!==itens[x.id].controle);
+    S.fim = {de:"inventario", titulo:"Inventário", rotulo:"Contagem registrada · acurácia", numero:ac+"%", denovo:"Nova contagem",
+      linhas: divs.length ? divs.map(x=>{ const d = itens[x.id].contadas - itens[x.id].controle; return [x.curto, (d>0?"+":"")+d, `contado ${itens[x.id].contadas} · controle ${itens[x.id].controle}`]; })
+                          : [["Divergências", "nenhuma"]],
+      nota: ac<90 ? "Acurácia abaixo de 90%: revise as saídas." : "A contagem fica no histórico do painel. Ela confere o saldo, não muda o saldo.",
+      notaTipo: ac<90 ? "err" : "ok"};
+    S.inv = {sel:null, q:"", cont:{}}; salvarRascunho(); S.salvando = false; irPara("fim"); return;
+  }catch(e){ toast("Não foi possível registrar. Tente de novo.", true); }
+  S.salvando = false; render();
+}
+
+/* ----- Entrada de nota (Nova entrada do painel) ----- */
+function telaEntrada(){
+  const n = S.nf, b = bloqueio(), cont = [];
+  if(b) cont.push(avisoBloq(b));
+  else {
+    const ab = solAbertas(); if(n.sol && n.sol!=="avulsa" && !ab.some(g=>g.k===n.sol)) n.sol = "";
+    const gSol = solSel(), fSol = faltaSol(gSol);
+    const selSol = el("select",{id:"nf-sol", onchange:ev=>{ n.sol = ev.target.value; render(); }},
+      el("option",{value:""},"Selecione"),
+      ab.map(g=>el("option",{value:g.k, selected:g.k===n.sol}, `#${g.n} · ${br(g.data)} · ${g.itens.length} ${plural(g.itens.length,"item","itens")}${statusSolAuto(g)==="parcial" ? " · parcial" : ""}`)),
+      el("option",{value:"avulsa", selected:n.sol==="avulsa"},"Sem solicitação (entrada avulsa)"));
+    cont.push(el("div",{class:"card"},
+      el("p",{class:"tit"},"1. Nota fiscal"),
+      el("label",{class:"campo"}, el("span",{},"Nº da solicitação *"), selSol),
+      el("label",{class:"campo"}, el("span",{},"Número da NF *"), el("input",{id:"nf-num", inputmode:"numeric", autocomplete:"off", maxlength:"40", value:n.num, oninput:ev=>{ n.num = ev.target.value; atualizarNF(); }})),
+      el("label",{class:"campo"}, el("span",{},"Conferente *"), el("input",{id:"nf-conf", autocomplete:"off", maxlength:"80", value:n.conf, oninput:ev=>{ n.conf = ev.target.value; lsSet("coletor-conferente", n.conf); atualizarNF(); }})),
+      gSol ? (()=>{ const ab = Object.entries(fSol).filter(([,q])=>q>0).map(([mid,q])=>`${MOD[mid] ? MOD[mid].curto : mid} ${q}`);
+        return el("div",{class:"aviso ok"}, ab.length ? "Falta receber desta solicitação: "+ab.join(" · ") : "Todos os itens desta solicitação já foram recebidos."); })() : null));
+    const escolher = id => { n.sel = id; n.q = n.itens[id] || (fSol && fSol[id]) || 1; render(); mostrar("card-q"); const q = $("qtd"); if(q){ q.focus({preventScroll:true}); q.select(); } };
+    cont.push(el("div",{class:"card"}, el("p",{class:"tit"},"2. Insumos da nota"), campoScan(escolher), el("p",{class:"ou"},"ou toque no insumo"),
+      gradeInsumos(n.sel, escolher, x=>{ const q = n.itens[x.id]; const fs = fSol && x.id in fSol ? fSol[x.id] : null;
+        return q ? {feito:true, ck:"✓", sub:`na nota: ${q}`} : fs!=null ? {sub:`solicitado: ${fs}`} : {}; })));
+    const m = n.sel ? MOD[n.sel] : null;
+    if(m){
+      const s = saldo(m.id), fs = fSol && m.id in fSol ? fSol[m.id] : null;
+      cont.push(el("div",{class:"card", id:"card-q"},
+        el("p",{class:"tit"},"3. Quantidade conferida"),
+        el("div",{class:"sel"}, el("div",{}, el("h3",{}, m.nome), el("span",{class:"cod"}, m.cod)),
+          el("div",{class:"saldo"}, el("b",{}, s==null?"—":s), el("span",{}, "em estoque"), gSol ? [el("br"), el("span",{}, fs==null ? "fora da solicitação" : `solicitado: ${fs}`)] : null)),
+        seletorQtd(n.q, x=>{ n.q = x; const ok = Number.isInteger(x) && x>=1; $("btn-add").disabled = !ok; const c = $("cf"); c.replaceChildren(); const ch = ok ? chipConfronto(m.id, x, fSol) : null; if(ch) c.append(ch); }, "Quantidade conferida", 1),
+        el("div",{id:"cf", style:"margin-top:10px;min-height:22px"}, Number.isInteger(n.q) && n.q>=1 ? chipConfronto(m.id, n.q, fSol) : null),
+        el("div",{style:"height:10px"}),
+        el("button",{class:"prim", id:"btn-add", disabled: !(Number.isInteger(n.q) && n.q>=1), onclick:()=>{
+          if(!(Number.isInteger(n.q) && n.q>=1)) return;
+          n.itens[m.id] = n.q; toast(`${m.curto}: ${qtdTxt(m, n.q)} na nota.`); n.sel = null; n.q = 1; render(); mostrar("card-nf"); }},
+          n.itens[m.id] ? "Atualizar item" : "Adicionar à nota")));
+    }
+    const ids = MODELOS.filter(x=>n.itens[x.id]);
+    cont.push(el("div",{class:"card", id:"card-nf"},
+      el("p",{class:"tit"},"Itens desta nota"),
+      ids.length ? el("div",{class:"lista"}, ids.map(x=>{ const c = n.itens[x.id], s = saldo(x.id);
+        return el("div",{class:"ln"},
+          el("div",{}, x.curto, el("small",{}, `saldo ${s==null?"—":s} → ${s==null?"—":s+c}`)),
+          el("div",{class:"q"}, qtdTxt(x, c), el("small",{}, chipConfronto(x.id, c, fSol))),
+          el("button",{class:"x", "aria-label":`Tirar ${x.curto} da nota`, onclick:()=>{ delete n.itens[x.id]; render(); }},"×")); }))
+        : el("p",{class:"vazio"},"Bipe ou toque nos insumos que vieram na nota. Uma nota pode ter vários itens."),
+      el("p",{class:"vazio", id:"nf-falta", style:"margin-top:10px"}),
+      el("div",{style:"height:10px"}),
+      el("button",{class:"prim", id:"btn-nf", onclick:registrarEntrada}, svg("salvar"), el("span",{id:"btn-nf-txt"},"Registrar entrada"))));
+  }
+  return [barra("Entrada de nota", subFil(), ()=>irPara("menu")), el("main",{}, cont)];
+}
+function faltandoNF(){ const n = S.nf; return [["nº da solicitação", n.sol], ["número da NF", n.num.trim()], ["conferente", n.conf.trim()], ["ao menos um insumo", Object.keys(n.itens).length]].filter(c=>!c[1]).map(c=>c[0]); }
+function atualizarNF(){
+  const b = $("btn-nf"); if(!b) return; const f = faltandoNF();
+  b.disabled = !!f.length || S.salvando || !!bloqueio();
+  $("btn-nf-txt").textContent = S.salvando ? "Registrando…" : "Registrar entrada";
+  $("nf-falta").textContent = f.length ? `Para registrar, falta: ${f.join(", ")}.` : "";
+}
+async function registrarEntrada(){
+  const n = S.nf; if(S.salvando || bloqueio() || faltandoNF().length) return;
+  const gSol = solSel(), grupo = "nf-"+Date.now().toString(36), em = new Date().toISOString(), data = hojeLocal(), num = n.num.trim(), por = n.conf.trim();
+  const v = MODELOS.filter(x=>n.itens[x.id]).map(x=>({m:x, c:n.itens[x.id]}));
+  S.salvando = true; atualizarNF();
+  // situação da solicitação depois desta nota (mesma regra do painel: atendida quando recebido ≥ solicitado)
+  let nota = null, notaTipo = "ok";
+  if(gSol){ const ped = solPedido(gSol), rec = solRecebido(gSol.k); v.forEach(i=>{ rec[i.m.id] = (rec[i.m.id]||0) + i.c; });
+    const faltam = Object.keys(ped).filter(k=>(rec[k]||0) < ped[k]).map(k=>`${ped[k]-(rec[k]||0)} de ${MOD[k] ? MOD[k].curto : k}`);
+    nota = faltam.length ? `Solicitação #${gSol.n} · parcial · faltam ${faltam.join(", ")}` : `Solicitação #${gSol.n} · atendida`;
+    if(faltam.length) notaTipo = "info"; }
+  else nota = "Entrada avulsa, sem solicitação.";
+  const linhasNF = v.map(i=>{ const s = saldo(i.m.id); return [i.m.nome, "+"+qtdTxt(i.m, i.c), s==null ? null : `saldo ${s} → ${s+i.c}`]; });
+  try{
+    for(const i of v) await S.db.collection("entradas").add({filial:S.filial, grupo, em, data, nf:num, modelo:i.m.id, naNF:i.c, conferidas:i.c, conferente:por, por:S.uid, sol: gSol ? gSol.k : null, solN: gSol ? gSol.n : null, origem:"coletor"});
+    S.fim = {de:"entrada", titulo:"Entrada de nota", rotulo:"Entrada registrada", numero:"NF "+num, denovo:"Nova entrada", linhas:linhasNF, nota, notaTipo};
+    S.nf = {sol:"", num:"", conf:n.conf, sel:null, q:1, itens:{}}; S.salvando = false; irPara("fim"); return;
+  }catch(e){ toast("Não foi possível registrar. Tente de novo.", true); }
+  S.salvando = false; atualizarNF();
+}
+
+/* ---------- Desenho ---------- */
+function render(){
+  const app = $("app"), y = window.scrollY, foco = document.activeElement && document.activeElement.id;
+  app.replaceChildren();
+  if(!S.db){ app.append(el("div",{class:"estado"}, el("b",{},"Sem acesso ao banco do painel."), el("br"), "Abra esta página pelo claude.ai, com a sua conta, para registrar.")); return; }
+  if(!S.logado){ app.append(telaLogin()); return; }
+  const T = {fim:telaFim, retirada:telaRetirada, inventario:telaInventario, entrada:telaEntrada, menu:telaMenu};
+  const t = S.tela==="filial" || !S.filial ? telaFilial() : (T[S.tela] || telaMenu)();
+  app.append(...[].concat(t));
+  if(S.tela==="retirada") atualizarRet();
+  if(S.tela==="entrada") atualizarNF();
+  window.scrollTo(0, y);
+  if(foco && $(foco) && foco!=="qtd") $(foco).focus({preventScroll:true});
+}
+// Dados novos do banco: não redesenha enquanto a pessoa digita (só atualiza números e botões)
+function atualizar(){
+  const ae = document.activeElement, digitando = ae && ["qtd","nf-num","nf-conf"].includes(ae.id) || (ae && ae.id==="scan" && ae.value);
+  if(digitando){ if(S.tela==="retirada") atualizarRet(); if(S.tela==="entrada") atualizarNF(); return; }
+  render();
+}
+
+/* ---------- Conexão ---------- */
+async function conectar(){
+  const temClaude = window.claude && typeof window.claude.use === "function";
+  const [db, user] = temClaude ? await Promise.all([window.claude.use("db"), window.claude.use("user")]) : [null, null];
+  S.db = db; S.user = user;
+  if(!db){ render(); return; }
+  try{ const me = await user.me(); S.uid = me && me.id; S.nome = (me && (me.name || me.displayName)) || ""; }catch(e){}
+  try{ if(user && typeof user.can==="function") S.podeEscrever = await user.can("data.write"); }catch(e){}
+  S.nf.conf = lsGet("coletor-conferente") || S.nome || "";
+  try{ S.admin = !!(user && await user.isOwner()); }catch(e){}
+  if(ADMINS.includes(normNome(S.nome))) S.admin = true;
+  db.collection("colaboradores").onSnapshot(s=>{
+    S.colabs = s.docs.map(d=>d.data());
+    const eu = normNome(S.nome), c = eu && S.colabs.find(x=>x.ativo!==false && normNome(x.nome)===eu && FIL[x.filial]);
+    S.filialFixa = c ? c.filial : null;
+    if(!S.admin && S.filialFixa && S.filial!==S.filialFixa){ S.filial = S.filialFixa; lsSet("coletor-filial", S.filial); carregarRascunho(); if(S.logado && S.tela==="filial") S.tela = "menu"; }
+    atualizar();
+  }, ()=>{});
+  const ord = snap => snap.docs.map(d=>normalizar({id:d.id, ...d.data()})).filter(e=>typeof e.em==="string").sort((a,b)=>a.em<b.em?-1:a.em>b.em?1:0);
+  const falha = () => { S.online = false; atualizar(); };
+  const ok = k => { S.ok[k] = true; S.online = true; atualizar(); };
+  db.collection("auditorias").onSnapshot(s=>{ S.auds = Object.fromEntries(s.docs.map(d=>[d.id, normalizar({id:d.id, ...d.data()})])); ok("auds"); }, falha);
+  db.doc("config/auditoria").onSnapshot(s=>{ S.audCfg = s.exists ? normalizar(s.data()) : null; atualizar(); }, ()=>{});
+  db.doc("config/historico").onSnapshot(s=>{ if(s.exists && usarHistorico(s.data())) atualizar(); }, ()=>{});
+  db.collection("entradas").onSnapshot(s=>{ S.entradas = ord(s); ok("entradas"); }, falha);
+  db.collection("saidas").onSnapshot(s=>{ S.saidas = ord(s); ok("saidas"); }, falha);
+  db.collection("contagens").onSnapshot(s=>{ S.contagens = ord(s); ok("contagens"); }, falha);
+  db.collection("compras").onSnapshot(s=>{ S.compras = ord(s); ok("compras"); }, falha);
+  db.collection("compras_status").onSnapshot(s=>{ S.compraSt = Object.fromEntries(s.docs.map(d=>[d.id, d.data()])); atualizar(); }, ()=>{});
+  render();
+}
+if(S.filial) carregarRascunho();
+setTimeout(()=>{ if(!S.db) render(); }, 10000);
+carregarBaseSistema();
+conectar();
+}
+</script>
+</body>
+</html>

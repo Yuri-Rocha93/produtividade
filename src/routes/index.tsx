@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
 
-// O painel Controle de Insumos é a cópia fiel do artefato (HTML + JS puro)
-// e fica em public/controle-insumos/. A rota inicial só leva até ele.
-const PAINEL = "/controle-insumos/index.html";
+// Enquanto o banco nao vai para o Supabase, a rota inicial abre a visao com os dados
+// gravados no HTML (so leitura), em public/controle-insumos-visao/. A copia fiel do
+// artefato continua em public/controle-insumos/.
+const PAINEL = "/controle-insumos-visao/index.html";
 
 export const Route = createFileRoute("/")({
   component: Index,

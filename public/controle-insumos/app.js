@@ -70,7 +70,7 @@ const REF = {mes:"", diasMes:0, uf:{}};
 /* Relatório WP6 do CORPEM (Documentos Portaria - Entrada), base do Check-in = nº de DP × 4. Enviado pelo usuário em 08/12/2026,
    período 01/08 a 08/12/2026, só Filial ES. Conta DP únicos pela data de movimento; cross = observação com "(CROSSDOCKING)".
    Por UF: mes["AAAA-MM"] e sem["AAAA-MM-DD" (segunda-feira)] = [DP normal, DP cross, dias com movimento]. Atualização manual. */
-const WP6 = {"extraido":"2026-12-11","ini":"2026-01-01","fim":"2026-12-10","mes":{"ES":{"2026-01":[3314,4,22],"2026-02":[2593,6,20],"2026-03":[3217,1,26],"2026-04":[3222,3,22],"2026-05":[1455,1694,23],"2026-06":[283,2844,23],"2026-07":[268,3054,26],"2026-08":[374,3483,28],"2026-09":[310,3110,23],"2026-10":[457,3159,20],"2026-11":[435,3170,22],"2026-12":[192,1223,9]}},"sem":{"ES":{"2026-01-05":[793,1,6],"2026-01-12":[1105,2,5],"2026-01-19":[625,0,6],"2026-01-26":[791,1,5],"2026-02-02":[524,1,6],"2026-02-09":[606,2,5],"2026-02-16":[415,3,4],"2026-02-23":[1056,0,6],"2026-03-02":[790,0,6],"2026-03-09":[775,0,6],"2026-03-16":[765,0,5],"2026-03-23":[672,0,6],"2026-03-30":[711,1,4],"2026-04-06":[875,1,6],"2026-04-13":[637,2,5],"2026-04-20":[665,0,5],"2026-04-27":[541,0,4],"2026-05-04":[753,56,6],"2026-05-11":[494,215,5],"2026-05-18":[135,573,6],"2026-05-25":[73,850,6],"2026-06-01":[70,537,5],"2026-06-08":[30,944,6],"2026-06-15":[59,614,5],"2026-06-22":[65,484,5],"2026-06-29":[158,569,6],"2026-07-06":[45,1020,5],"2026-07-13":[44,607,6],"2026-07-20":[48,630,6],"2026-07-27":[56,493,7],"2026-08-03":[91,998,6],"2026-08-10":[48,789,5],"2026-08-17":[86,691,7],"2026-08-24":[111,790,7],"2026-08-31":[65,752,5],"2026-09-07":[44,686,5],"2026-09-14":[107,743,6],"2026-09-21":[84,609,5],"2026-09-28":[49,810,6],"2026-10-05":[60,1158,5],"2026-10-12":[45,606,4],"2026-10-19":[282,437,5],"2026-10-26":[45,683,3],"2026-11-02":[114,628,5],"2026-11-09":[93,710,6],"2026-11-16":[63,624,4],"2026-11-23":[90,1084,6],"2026-11-30":[134,726,6],"2026-12-07":[133,621,4]}},"dia":{"ES":{"2026-06-01":[8,36],"2026-06-02":[16,122],"2026-06-03":[18,289],"2026-06-05":[23,90],"2026-06-06":[5,0],"2026-06-08":[7,167],"2026-06-09":[4,201],"2026-06-10":[10,140],"2026-06-11":[3,206],"2026-06-12":[1,230],"2026-06-13":[5,0],"2026-06-15":[7,42],"2026-06-16":[17,241],"2026-06-17":[8,121],"2026-06-18":[13,82],"2026-06-19":[14,128],"2026-06-22":[12,59],"2026-06-23":[15,134],"2026-06-25":[21,138],"2026-06-26":[13,153],"2026-06-27":[4,0],"2026-06-29":[11,94],"2026-06-30":[48,171],"2026-07-01":[36,101],"2026-07-02":[36,90],"2026-07-03":[20,113],"2026-07-04":[7,0],"2026-07-06":[10,148],"2026-07-07":[10,233],"2026-07-08":[12,363],"2026-07-09":[7,148],"2026-07-10":[6,128],"2026-07-13":[6,64],"2026-07-14":[6,192],"2026-07-15":[4,96],"2026-07-16":[13,79],"2026-07-17":[7,176],"2026-07-18":[8,0],"2026-07-20":[12,268],"2026-07-21":[6,85],"2026-07-22":[12,100],"2026-07-23":[10,41],"2026-07-24":[8,125],"2026-07-25":[0,11],"2026-07-27":[11,92],"2026-07-28":[10,263],"2026-07-29":[2,87],"2026-07-30":[4,36],"2026-07-31":[5,15],"2026-08-01":[10,0],"2026-08-02":[14,0],"2026-08-03":[7,30],"2026-08-04":[12,291],"2026-08-05":[11,272],"2026-08-06":[19,209],"2026-08-07":[24,196],"2026-08-08":[18,0],"2026-08-10":[14,249],"2026-08-11":[11,118],"2026-08-12":[1,41],"2026-08-13":[11,138],"2026-08-14":[11,243],"2026-08-17":[8,189],"2026-08-18":[11,98],"2026-08-19":[6,105],"2026-08-20":[15,158],"2026-08-21":[9,140],"2026-08-22":[26,1],"2026-08-23":[11,0],"2026-08-24":[23,101],"2026-08-25":[17,159],"2026-08-26":[5,102],"2026-08-27":[16,183],"2026-08-28":[13,163],"2026-08-29":[25,25],"2026-08-30":[12,57],"2026-08-31":[14,215],"2026-09-01":[11,172],"2026-09-02":[14,134],"2026-09-03":[12,142],"2026-09-04":[14,89],"2026-09-08":[7,137],"2026-09-09":[21,263],"2026-09-10":[7,136],"2026-09-11":[5,149],"2026-09-12":[4,1],"2026-09-14":[9,128],"2026-09-15":[7,219],"2026-09-16":[10,118],"2026-09-17":[51,159],"2026-09-18":[29,119],"2026-09-19":[1,0],"2026-09-21":[28,192],"2026-09-22":[20,124],"2026-09-23":[13,60],"2026-09-24":[8,189],"2026-09-25":[15,44],"2026-09-28":[6,82],"2026-09-29":[6,240],"2026-09-30":[12,213],"2026-10-01":[10,203],"2026-10-02":[13,71],"2026-10-03":[2,1],"2026-10-05":[9,316],"2026-10-06":[14,251],"2026-10-07":[14,200],"2026-10-08":[11,242],"2026-10-09":[12,149],"2026-10-13":[16,170],"2026-10-14":[8,125],"2026-10-15":[10,220],"2026-10-16":[11,91],"2026-10-19":[12,68],"2026-10-20":[192,173],"2026-10-21":[34,53],"2026-10-22":[23,76],"2026-10-25":[21,67],"2026-10-26":[4,109],"2026-10-27":[10,121],"2026-10-29":[31,453],"2026-11-02":[19,191],"2026-11-03":[48,163],"2026-11-04":[15,166],"2026-11-05":[15,69],"2026-11-08":[17,39],"2026-11-09":[15,154],"2026-11-10":[34,93],"2026-11-11":[9,177],"2026-11-12":[16,83],"2026-11-13":[1,0],"2026-11-15":[18,203],"2026-11-16":[24,170],"2026-11-17":[14,167],"2026-11-18":[16,191],"2026-11-22":[9,96],"2026-11-23":[23,267],"2026-11-24":[27,93],"2026-11-25":[22,215],"2026-11-26":[13,240],"2026-11-27":[1,0],"2026-11-29":[4,269],"2026-11-30":[75,124],"2026-12-01":[13,106],"2026-12-02":[16,192],"2026-12-03":[23,240],"2026-12-04":[1,0],"2026-12-06":[6,64],"2026-12-07":[4,145],"2026-12-08":[18,153],"2026-12-09":[36,250],"2026-12-10":[75,73]}}};
+const WP6 = {"extraido":"2026-12-16","ini":"2026-01-01","fim":"2026-12-15","mes":{"ES":{"2026-01":[3314,4,22],"2026-02":[2593,6,20],"2026-03":[3217,1,26],"2026-04":[3222,3,22],"2026-05":[1455,1694,23],"2026-06":[283,2844,23],"2026-07":[268,3054,26],"2026-08":[374,3483,28],"2026-09":[310,3110,23],"2026-10":[457,3159,20],"2026-11":[435,3170,22],"2026-12":[247,1613,12]}},"sem":{"ES":{"2026-01-05":[793,1,6],"2026-01-12":[1105,2,5],"2026-01-19":[625,0,6],"2026-01-26":[791,1,5],"2026-02-02":[524,1,6],"2026-02-09":[606,2,5],"2026-02-16":[415,3,4],"2026-02-23":[1056,0,6],"2026-03-02":[790,0,6],"2026-03-09":[775,0,6],"2026-03-16":[765,0,5],"2026-03-23":[672,0,6],"2026-03-30":[711,1,4],"2026-04-06":[875,1,6],"2026-04-13":[637,2,5],"2026-04-20":[665,0,5],"2026-04-27":[541,0,4],"2026-05-04":[753,56,6],"2026-05-11":[494,215,5],"2026-05-18":[135,573,6],"2026-05-25":[73,850,6],"2026-06-01":[70,537,5],"2026-06-08":[30,944,6],"2026-06-15":[59,614,5],"2026-06-22":[65,484,5],"2026-06-29":[158,569,6],"2026-07-06":[45,1020,5],"2026-07-13":[44,607,6],"2026-07-20":[48,630,6],"2026-07-27":[56,493,7],"2026-08-03":[91,998,6],"2026-08-10":[48,789,5],"2026-08-17":[86,691,7],"2026-08-24":[111,790,7],"2026-08-31":[65,752,5],"2026-09-07":[44,686,5],"2026-09-14":[107,743,6],"2026-09-21":[84,609,5],"2026-09-28":[49,810,6],"2026-10-05":[60,1158,5],"2026-10-12":[45,606,4],"2026-10-19":[282,437,5],"2026-10-26":[45,683,3],"2026-11-02":[114,628,5],"2026-11-09":[93,710,6],"2026-11-16":[63,624,4],"2026-11-23":[90,1084,6],"2026-11-30":[134,726,6],"2026-12-07":[83,807,5],"2026-12-14":[105,204,2]}},"dia":{"ES":{"2026-06-01":[8,36],"2026-06-02":[16,122],"2026-06-03":[18,289],"2026-06-05":[23,90],"2026-06-06":[5,0],"2026-06-08":[7,167],"2026-06-09":[4,201],"2026-06-10":[10,140],"2026-06-11":[3,206],"2026-06-12":[1,230],"2026-06-13":[5,0],"2026-06-15":[7,42],"2026-06-16":[17,241],"2026-06-17":[8,121],"2026-06-18":[13,82],"2026-06-19":[14,128],"2026-06-22":[12,59],"2026-06-23":[15,134],"2026-06-25":[21,138],"2026-06-26":[13,153],"2026-06-27":[4,0],"2026-06-29":[11,94],"2026-06-30":[48,171],"2026-07-01":[36,101],"2026-07-02":[36,90],"2026-07-03":[20,113],"2026-07-04":[7,0],"2026-07-06":[10,148],"2026-07-07":[10,233],"2026-07-08":[12,363],"2026-07-09":[7,148],"2026-07-10":[6,128],"2026-07-13":[6,64],"2026-07-14":[6,192],"2026-07-15":[4,96],"2026-07-16":[13,79],"2026-07-17":[7,176],"2026-07-18":[8,0],"2026-07-20":[12,268],"2026-07-21":[6,85],"2026-07-22":[12,100],"2026-07-23":[10,41],"2026-07-24":[8,125],"2026-07-25":[0,11],"2026-07-27":[11,92],"2026-07-28":[10,263],"2026-07-29":[2,87],"2026-07-30":[4,36],"2026-07-31":[5,15],"2026-08-01":[10,0],"2026-08-02":[14,0],"2026-08-03":[7,30],"2026-08-04":[12,291],"2026-08-05":[11,272],"2026-08-06":[19,209],"2026-08-07":[24,196],"2026-08-08":[18,0],"2026-08-10":[14,249],"2026-08-11":[11,118],"2026-08-12":[1,41],"2026-08-13":[11,138],"2026-08-14":[11,243],"2026-08-17":[8,189],"2026-08-18":[11,98],"2026-08-19":[6,105],"2026-08-20":[15,158],"2026-08-21":[9,140],"2026-08-22":[26,1],"2026-08-23":[11,0],"2026-08-24":[23,101],"2026-08-25":[17,159],"2026-08-26":[5,102],"2026-08-27":[16,183],"2026-08-28":[13,163],"2026-08-29":[25,25],"2026-08-30":[12,57],"2026-08-31":[14,215],"2026-09-01":[11,172],"2026-09-02":[14,134],"2026-09-03":[12,142],"2026-09-04":[14,89],"2026-09-08":[7,137],"2026-09-09":[21,263],"2026-09-10":[7,136],"2026-09-11":[5,149],"2026-09-12":[4,1],"2026-09-14":[9,128],"2026-09-15":[7,219],"2026-09-16":[10,118],"2026-09-17":[51,159],"2026-09-18":[29,119],"2026-09-19":[1,0],"2026-09-21":[28,192],"2026-09-22":[20,124],"2026-09-23":[13,60],"2026-09-24":[8,189],"2026-09-25":[15,44],"2026-09-28":[6,82],"2026-09-29":[6,240],"2026-09-30":[12,213],"2026-10-01":[10,203],"2026-10-02":[13,71],"2026-10-03":[2,1],"2026-10-05":[9,316],"2026-10-06":[14,251],"2026-10-07":[14,200],"2026-10-08":[11,242],"2026-10-09":[12,149],"2026-10-13":[16,170],"2026-10-14":[8,125],"2026-10-15":[10,220],"2026-10-16":[11,91],"2026-10-19":[12,68],"2026-10-20":[192,173],"2026-10-21":[34,53],"2026-10-22":[23,76],"2026-10-25":[21,67],"2026-10-26":[4,109],"2026-10-27":[10,121],"2026-10-29":[31,453],"2026-11-02":[19,191],"2026-11-03":[48,163],"2026-11-04":[15,166],"2026-11-05":[15,69],"2026-11-08":[17,39],"2026-11-09":[15,154],"2026-11-10":[34,93],"2026-11-11":[9,177],"2026-11-12":[16,83],"2026-11-13":[1,0],"2026-11-15":[18,203],"2026-11-16":[24,170],"2026-11-17":[14,167],"2026-11-18":[16,191],"2026-11-22":[9,96],"2026-11-23":[23,267],"2026-11-24":[27,93],"2026-11-25":[22,215],"2026-11-26":[13,240],"2026-11-27":[1,0],"2026-11-29":[4,269],"2026-11-30":[75,124],"2026-12-01":[13,106],"2026-12-02":[16,192],"2026-12-03":[23,240],"2026-12-04":[1,0],"2026-12-06":[6,64],"2026-12-07":[4,145],"2026-12-08":[18,153],"2026-12-09":[36,250],"2026-12-10":[12,84],"2026-12-13":[13,175],"2026-12-14":[13,144],"2026-12-15":[92,60]}}};
 function fimMesRef(k){ return new Date(Date.UTC(+k.slice(0,4), +k.slice(5,7), 0)).toISOString().slice(0,10); }
 function mesAntesRef(k, n){ return new Date(Date.UTC(+k.slice(0,4), +k.slice(5,7)-1-n, 1)).toISOString().slice(0,7); }
 function montarRef(){
@@ -270,11 +270,11 @@ function metricas(mid, janela){
   const ideal = mf!=null ? mf*2 : !cd ? null : Math.round(IDEAL_DIAS*cd);
   const cob = cd ? Math.round(s/cd) : null;
   let status = "sem";
-  if(cd || mf!=null) status = s<min ? "min" : s<ideal ? "repor" : "ok";
+  if(cd || mf!=null) status = s<min ? "min" : s<=ideal ? "repor" : "ok";
   const sisC = consumoSis(mid, "9999-12-31");
   return {m, s, bob, dias, cd, min, ideal, cob, status, est, prop, base: ref ? ref.base : null, sis: sisC ? sisC.ate || S.aud.data : null, etqDia: dias ? Math.round(bob*etqBob(mid)/dias) : 0};
 }
-const statusCom = (r, saldoNovo) => !r.cd ? "sem" : saldoNovo<r.min ? "min" : saldoNovo<r.ideal ? "repor" : "ok";
+const statusCom = (r, saldoNovo) => !r.cd ? "sem" : saldoNovo<r.min ? "min" : saldoNovo<=r.ideal ? "repor" : "ok";
 const CHIP = {min:'<span class="chip err">Abaixo do mínimo</span>', repor:'<span class="chip">Repor</span>', ok:'<span class="chip ok">Ok</span>', sem:'<span class="chip neu">Sem base de consumo</span>'};
 const estChip = r => r.est ? ' <span class="chip est neu">estimativa</span>' : '';
 const testeChip = () => '';  // aviso de teste fica só na faixa do topo
@@ -316,7 +316,7 @@ function agregar(lista){
     const temMin = rs.some(r=>r.min!=null);
     const min = temMin ? soma("min") : null, ideal = temMin ? soma("ideal") : null;
     const s7 = rs.every(r=>r.s7!=null) ? soma("s7") : null;
-    let status = "sem"; if(temMin) status = s<min ? "min" : s<ideal ? "repor" : "ok";
+    let status = "sem"; if(temMin) status = s<min ? "min" : s<=ideal ? "repor" : "ok";
     const comProp = rs.filter(r=>r.cd && r.prop), pesoCd = comProp.reduce((t,r)=>t+r.cd,0);
     const prop = pesoCd ? comProp.reduce((t,r)=>t+r.cd*r.prop,0)/pesoCd : null;
     return {m, s, bob, dias:Math.max(...rs.map(r=>r.dias)), cd, min, ideal, cob: cd ? Math.round(s/cd) : null, status, est: rs.some(r=>r.est), prop, base: (rs.find(r=>r.base)||{}).base || null, sis: rs.length===1 ? rs[0].sis : null, etqDia: soma("etqDia"), bobMes: soma("bobMes"), etqMes: soma("etqMes"), diasMes: Math.max(0, ...rs.map(r=>r.diasMes||0)), s7};
@@ -521,8 +521,11 @@ function serieConsumo(mid, gran, c){
   const s = periodosConsumo(gran, c.hoje).map(p=>{
     const reg = p.fim < c.inicio ? null : l.filter(e=>e.data>=p.ini && e.data<=p.fim).reduce((t,e)=>t+(m.tipo==="etq" ? etqDe(e) : e.qtd),0);
     const lim = mid==="cin" ? WP6.fim : HIST_FIM;
-    const etq = m.tipo==="etq" && p.fim <= lim ? demandaEtq(mid, c.ativas, gran, p.k) : null;
-    return {...p, reg, etq, dem: etq};   // em etiquetas (09/12/2026)
+    /* 16/12/2026 (usuário): o período em andamento (mês/semana atual) mostra o consumo acumulado até o último dia
+       carregado e vai subindo conforme a carga diária entra. Antes só apareciam períodos fechados. */
+    const etq = m.tipo==="etq" && lim && p.ini <= lim ? demandaEtq(mid, c.ativas, gran, p.k) : null;
+    const ate = etq!=null && p.fim > lim ? ` · acumulado até ${br(lim)}` : "";
+    return {...p, nome: (p.nome||"") + ate, reg, etq, dem: etq};   // em etiquetas (09/12/2026)
   });
   if(gran!=="dia") return s;
   // Diário (09/12/2026, pedido do usuário): só os dias com demanda ou requisição, em sequência (linha contínua, sem buracos).
@@ -715,14 +718,14 @@ function renderPainel(){
   const situacao = !hBase ? "Etiquetas ainda sem base de consumo para calcular a cobertura."
     : [hCr.length ? `<span class="h-al cr">Repor já:</span> ${hCr.map(nomeH).join(", ")}.` : "",
        hAt.length ? `<span class="h-al at">Programar reposição:</span> ${hAt.map(nomeH).join(", ")}.` : "",
-       !hCr.length && !hAt.length ? "Todas as etiquetas com estoque para 60 dias ou mais." : ""].filter(Boolean).join(" ");
+       !hCr.length && !hAt.length ? "Todas as etiquetas com estoque para mais de 60 dias." : ""].filter(Boolean).join(" ");
   const mediaMes = dias ? Math.round(entregues/dias) : 0;
   const anel = (()=>{ const r = 52, c = 2*Math.PI*r, f = (pctOk||0)/100;
     return `<svg width="132" height="132" viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="${r}" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="12"/>
       <circle class="anel-v" cx="66" cy="66" r="${r}" fill="none" stroke="#3DAE2B" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 66 66)"/></svg>
       <div class="centro"><b>${hBase ? `${hOk.length}/${hBase}` : "—"}</b><small>no ideal</small></div>`; })();
   const hero = `<section class="hero" aria-label="Resumo do estoque">
-    <div class="hero-top">
+    <div class="hero-top" style="grid-template-columns:minmax(0,1fr)">
       <div>
         <div class="hero-valor"><div class="numero" id="h-num">${n0(tot)}</div><span class="num-rot">bobinas de etiqueta em estoque</span></div>
         ${/* selo "Saldo sem conferência há N dias" saiu do card azul em 11/12/2026 (usuário): já está no card Atualização do estoque */ ""}
@@ -730,15 +733,7 @@ function renderPainel(){
         ${/* frase de situação ("Repor já: ...") saiu do card azul em 11/12/2026 (usuário): o anel, a central de notificações e a Cobertura já mostram */ ""}
         <p class="resumo h-cons">${antesAud ? `Sem consumo em ${pRot}: mês anterior à auditoria inicial (${br(inicio)}).` : `<b>${n0(entregues)}</b> etiquetas consumidas em ${pRot} · média de <b>${n0(mediaMes)}</b> por dia de operação.`}</p>
       </div>
-      <div class="hero-dir">
-        <div class="anel-box">${anel}</div>
-        <ul>
-          <li><i style="background:#3DAE2B"></i><div><b>${hOk.length}</b><span>No ideal · 60 dias ou mais</span></div></li>
-          <li><i style="background:#E87722"></i><div><b>${hAt.length}</b><span>Atenção · ${MIN_COB_DIAS} a ${IDEAL_DIAS-1} dias</span></div></li>
-          <li><i style="background:#CE0E2D"></i><div><b>${hCr.length}</b><span>Crítico · menos de ${MIN_COB_DIAS} dias</span></div></li>
-          ${hSem.length ? `<li><i style="background:#9AA2A5"></i><div><b>${hSem.length}</b><span>Sem base de consumo</span></div></li>` : ""}
-        </ul>
-      </div>
+      ${/* anel e lista "No ideal / Atenção / Crítico" saíram do card azul em 16/12/2026 (usuário): repetiam a Cobertura por insumo */ ""}
     </div>
     <div class="hero-dia">
       <div class="p-dia"><small><i aria-hidden="true"></i>${ontem===ontemCal ? "Dia anterior fechado" : "Último dia fechado no sistema"}</small><b>${dSem} ${brc(ontem)}</b></div>
@@ -767,8 +762,8 @@ function renderPainel(){
       <div class="legenda-cob">
         ${/* Legenda reescrita em 14/12/2026 (comentário do usuário): mesma estrutura nos três itens, texto objetivo */ ""}
         <span><i style="background:var(--vermelho)"></i><b>Abaixo do mínimo</b><em>Cobertura inferior a ${MIN_COB_DIAS} dias</em><small>Reposição imediata</small></span>
-        <span><i style="background:var(--atencao)"></i><b>Entre mínimo e ideal</b><em>Cobertura de ${MIN_COB_DIAS} a ${IDEAL_DIAS-1} dias</em><small>Programar reposição</small></span>
-        <span><i style="background:var(--verde)"></i><b>Ideal</b><em>Cobertura de 60 dias ou mais</em><small>Sem necessidade de reposição</small></span>
+        <span><i style="background:var(--atencao)"></i><b>Entre mínimo e ideal</b><em>Cobertura de ${MIN_COB_DIAS} a ${IDEAL_DIAS} dias</em><small>Programar reposição</small></span>
+        <span><i style="background:var(--verde)"></i><b>Ideal</b><em>Cobertura acima de 60 dias</em><small>Sem necessidade de reposição</small></span>
       </div>
   </section>
 
@@ -785,12 +780,15 @@ function renderPainel(){
       if(antesAud || dRef <= inicio) return "";
       const diasR = [...new Set(todasCons.filter(e=>e.data>=i30 && e.data<dRef).map(e=>e.data))];
       const kAntR = mesAntes(dRef.slice(0,7), 1), mesAntR = MES_LONGO[+kAntR.slice(5,7)-1];
-      const lin = R.map(r=>{ const lst = todasCons.filter(e=>e.modelo===r.m.id), v = Math.round(somaPer(lst, dRef, dRef));
+      // 16/12/2026 (comentário do usuário): o card mostra só as etiquetas (Separação, Check-out, Palete, Check-in)
+      const lin = R.filter(r=>r.m.tipo==="etq").map(r=>{ const lst = todasCons.filter(e=>e.modelo===r.m.id), v = Math.round(somaPer(lst, dRef, dRef));
         // Etiquetas do sistema: média por dia trabalhado do mês anterior (15/12/2026); materiais manuais: dias com consumo nos 30 dias anteriores
         const mAnt = r.m.tipo==="etq" ? mediaMesAnt(r.m.id, ativas, kAntR) : null;
         const md = mAnt!=null ? mAnt : diasR.length ? diasR.reduce((t,d)=>t+somaPer(lst,d,d),0)/diasR.length : null, mr = md==null ? null : Math.round(md);
         const pc = mr ? Math.round((v-mr)/mr*100) : null;
-        return {r, v, mr, pc}; }).sort((a,b)=>b.v-a.v || (b.mr||0)-(a.mr||0) || a.r.m.nome.localeCompare(b.r.m.nome));
+        return {r, v, mr, pc}; })
+        // 16/12/2026 (usuário, opção 1): some a etiqueta sem consumo no dia e sem média (ex.: Palete sem requisição)
+        .filter(l=>l.v || l.mr).sort((a,b)=>b.v-a.v || (b.mr||0)-(a.mr||0) || a.r.m.nome.localeCompare(b.r.m.nome));
       const vs = l => l.mr==null ? "—" : !l.mr ? (l.v ? "sem média" : "—") : `<span class="dm-vs ${l.pc>0?"sobe":l.pc<0?"desce":""}">${l.pc>0?"▲ +":l.pc<0?"▼ ":""}${l.pc}%</span>`;
       return `
   <section>
@@ -1585,7 +1583,7 @@ function sugDetalhe(m){
   const origem = r.est ? "Análise Operacional (volume de saída validado)" : "Requisições de saída registradas no painel";
   const periodo = r.est ? REF.mes.charAt(0).toUpperCase()+REF.mes.slice(1) : `Últimos 30 dias (${br(iso(dn(hoje)-29))} a ${br(hoje)})`;
   const cobTxt = r.cob!=null ? ` · cobertura de ${cobCorr(r)} ${plural(cobCorr(r),'dia','dias')}` : "";
-  const motivo = {ok:`Estoque igual ou acima do ideal${cobTxt}.`, repor:`Estoque entre o mínimo e o ideal${cobTxt} (ideal: ${IDEAL_DIAS} dias).`,
+  const motivo = {ok:`Estoque acima do ideal${cobTxt}.`, repor:`Estoque entre o mínimo e o ideal${cobTxt} (ideal: ${IDEAL_DIAS} dias).`,
     min:`Estoque abaixo do mínimo${cobTxt} (mínimo: ${MIN_COB_DIAS} dias de consumo).`, sem:"Ainda não há saídas registradas para medir a demanda."}[st];
   const rec = {ok:"Sem necessidade de compra.", repor:`Programar a compra de ${qtdTxt(m, sg.falta)} (${m.sigla}) para chegar ao ideal.`,
     min:`Realizar a compra de ${qtdTxt(m, sg.falta)} (${m.sigla}) para chegar ao ideal.`, sem:"Aguardar as primeiras saídas para calcular o mínimo e o ideal."}[st];
@@ -1749,6 +1747,10 @@ function montarCompra(){
   const solicitacoes = solGrupos;
   const ICO_OLHO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
   const ICO_CARRINHO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h11l2-8H6.2M9 20a1 1 0 1 0 0-.01M18 20a1 1 0 1 0 0-.01"/></svg>';
+  /* Cancelamento com motivo (16/12/2026, pedido do usuário): no histórico, por pendente ou parcial.
+     Grava em compras_status: status "cancelada", motivo, data e quem cancelou. A solicitação some da Requisição de entrada. */
+  const ICO_CANC = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>';
+  const podeCanc = () => !!(S.podeEscrever && !S.semBanco && S.db);
   const ICO_CAIXA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 20.5 7.4v9.2L12 21.2l-8.5-4.6V7.4zM3.5 7.4 12 12l8.5-4.6M12 12v9.2"/></svg>';
   function tabela(){
     const termo = solBusca.trim().toLowerCase().replace(/^#/, "");
@@ -1758,7 +1760,7 @@ function montarCompra(){
     const pag = lista.slice(solPag*POR_PAG, solPag*POR_PAG+POR_PAG);
     $("cp-tab").innerHTML = `<tr><th class="l">Nº solicitação</th><th class="l">Filial</th><th>Data</th><th>Itens</th><th>Status</th><th class="l">Registrado por</th><th>Ações</th></tr>` +
       (pag.length ? pag.map(g=>`<tr><td class="l"><span class="sol-n">#${g.n}</span></td><td class="l">${esc(FIL[g.filial]?.uf||"—")}</td><td>${br(g.data)}</td><td>${g.itens.length} ${plural(g.itens.length,"item","itens")}</td>
-        <td>${pillSol(g.k)}</td>${celPor(g.por)}<td><button type="button" class="sol-ver" data-ver-sol="${esc(g.k)}" aria-label="Ver detalhes da solicitação #${g.n}" title="Ver detalhes">${ICO_OLHO}</button></td></tr>`).join("")
+        <td>${pillSol(g.k)}</td>${celPor(g.por)}<td><span class="sol-acoes"><button type="button" class="sol-ver" data-ver-sol="${esc(g.k)}" aria-label="Ver detalhes da solicitação #${g.n}" title="Ver detalhes">${ICO_OLHO}</button>${podeCanc() && ["pendente","parcial"].includes(stSol(g.k).status) ? `<button type="button" class="sol-ver sol-canc-bt" data-canc-sol="${esc(g.k)}" aria-label="Cancelar a solicitação #${g.n}" title="Cancelar solicitação">${ICO_CANC}</button>` : ""}</span></td></tr>`).join("")
         : `<tr><td colspan="7" class="l cap">${termo ? "Nenhuma solicitação encontrada para essa busca." : "Nenhuma solicitação registrada."}</td></tr>`);
     $("cp-pe").innerHTML = lista.length ? `<span>Mostrando ${pag.length} de ${lista.length} ${plural(lista.length,"solicitação","solicitações")}</span>${pags > 1 ? `<div class="sol-pag" role="group" aria-label="Páginas">
       <button type="button" data-pag="${solPag-1}" ${solPag===0?"disabled":""} aria-label="Página anterior">‹</button>
@@ -1769,7 +1771,34 @@ function montarCompra(){
   }
   // Janela de detalhes (sobreposta; fecha no X, em Fechar, no Esc ou clicando fora)
   const dlg = document.createElement("dialog"); dlg.className = "sol-modal"; dlg.id = "sol-modal"; dlg.setAttribute("aria-labelledby","sm-tit"); document.body.appendChild(dlg);
-  function abrirSol(k){
+  function cancelBox(){
+    const g = dlg._sol, box = dlg.querySelector("#sm-cancel"), pe = dlg.querySelector("#sm-pe"); if(!g || !box) return;
+    const st = stSol(g.k).status, info = S.compraSt[g.k] || {}, abre = podeCanc() && ["pendente","parcial"].includes(st);
+    if(st==="cancelada"){
+      const quando = [info.data ? `em ${br(info.data)}` : "", info.nome ? `por ${esc(info.nome)}` : ""].filter(Boolean).join(" ");
+      box.innerHTML = `<div class="sm-canc"><b>Solicitação cancelada${quando ? ` ${quando}` : ""}</b><span><b>Motivo:</b> ${info.motivo ? esc(info.motivo) : "não informado"}</span></div>`;
+    } else if(abre && dlg._canc){
+      box.innerHTML = `<div class="sm-canc-form"><label class="campo">Motivo do cancelamento *<textarea id="sm-motivo" rows="3" maxlength="300" placeholder="Ex.: compra feita por outro canal, quantidade errada"></textarea></label>
+        ${st==="parcial" ? `<p class="cap">Parte já foi recebida. O que entrou continua no estoque; só o restante deixa de ser esperado.</p>` : ""}
+        <p class="erro" id="sm-canc-erro"></p>
+        <div class="sm-st-bts"><button type="button" class="sec" data-canc-nao>Voltar</button><button type="button" class="perigo" data-canc-ok>Confirmar cancelamento</button></div></div>`;
+    } else box.innerHTML = "";
+    pe.innerHTML = `${abre && !dlg._canc ? `<button type="button" class="perigo" data-canc-abrir style="margin-right:auto">Cancelar solicitação</button>` : ""}<button type="button" class="sec" data-copiar-sol>Copiar e-mail</button><button type="button" class="prim" data-fechar>Fechar</button>`;
+    const ta = box.querySelector("#sm-motivo"); if(ta) setTimeout(()=>ta.focus(), 30);
+  }
+  async function cancelarSol(){
+    const g = dlg._sol, ta = dlg.querySelector("#sm-motivo"), err = dlg.querySelector("#sm-canc-erro"); if(!g || !ta || !S.db) return;
+    const motivo = ta.value.trim();
+    if(motivo.length < 3){ err.textContent = "Informe o motivo do cancelamento."; ta.focus(); return; }
+    const bt = dlg.querySelector("[data-canc-ok]"); if(bt) bt.disabled = true;
+    const reg = {status:"cancelada", motivo, filial:g.filial, em:new Date().toISOString(), data:hojeLocal(), nome:S.meuNome||"", por:S.uid};
+    try{ await S.db.doc("compras_status/"+g.k).set(reg); S.compraSt[g.k] = reg; toast(`Solicitação #${g.n} cancelada.`); }
+    catch(e){ err.textContent = "Não foi possível cancelar: " + erroTexto(e); if(bt) bt.disabled = false; return; }
+    dlg._canc = false;
+    const pill = dlg.querySelector(".sm-info .sol-st"); if(pill) pill.outerHTML = pillSol(g.k);
+    cancelBox(); tabela();
+  }
+  function abrirSol(k, cancelar){
     const g = solicitacoes().find(x=>x.k===k); if(!g) return;
     const fil = FIL[g.filial];
     dlg.innerHTML = `<div class="sm-cab">${ICO_CARRINHO}<h2 id="sm-tit">Detalhes da solicitação</h2><button type="button" class="sm-x" data-fechar aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -1786,9 +1815,11 @@ function montarCompra(){
           ${g.itens.map(c=>{ const m = MOD[c.modelo]; return `<tr><td class="l"><b>${esc(m?.nome||c.modelo)}</b></td><td class="l">${m?especEtq(m):"—"}</td><td>${esc(m?.sigla || c.unCompra || "—")}</td><td><b>${m?qtdTxt(m,c.qtd):c.qtd}</b></td><td class="l">${m && m.porCaixa ? caixasTxt(c.qtd, m.porCaixa) : "—"}</td></tr>`; }).join("")}
         </table></div>
         <div class="sm-total">${ICO_CAIXA}<span>Total de itens</span><b>${g.itens.length}</b></div>
+        <div id="sm-cancel"></div>
       </div>
-      <div class="sm-pe"><button type="button" class="sec" data-copiar-sol>Copiar e-mail</button><button type="button" class="prim" data-fechar>Fechar</button></div>`;
-    dlg._sol = g;
+      <div class="sm-pe" id="sm-pe"></div>`;
+    dlg._sol = g; dlg._canc = !!cancelar;
+    cancelBox();
     if(dlg.showModal) dlg.showModal(); else dlg.setAttribute("open","");
     dlg.querySelector(".sm-x").focus();
   }
@@ -1814,13 +1845,16 @@ function montarCompra(){
   }
   dlg.addEventListener("click", async ev=>{
     if(ev.target===dlg || ev.target.closest("[data-fechar]")){ dlg.close ? dlg.close() : dlg.removeAttribute("open"); return; }
+    if(ev.target.closest("[data-canc-abrir]")){ dlg._canc = true; cancelBox(); return; }
+    if(ev.target.closest("[data-canc-nao]")){ dlg._canc = false; cancelBox(); return; }
+    if(ev.target.closest("[data-canc-ok]")){ cancelarSol(); return; }
 
     if(ev.target.closest("[data-copiar-sol]") && dlg._sol){ const g = dlg._sol;
       const {assunto, corpo} = textoPedido({filial:g.filial, data:g.data, solicitante:g.solicitante, itens:g.itens.map(c=>({modelo:c.modelo, qtd:c.qtd}))});
       try{ await navigator.clipboard.writeText(`Assunto: ${assunto}\n\n${corpo}`); toast("E-mail da solicitação copiado."); }
       catch(e){ toast("Não foi possível copiar o e-mail."); } }
   });
-  $("cp-tab").addEventListener("click", ev=>{ const b = ev.target.closest("[data-ver-sol]"); if(b) abrirSol(b.dataset.verSol); });
+  $("cp-tab").addEventListener("click", ev=>{ const c = ev.target.closest("[data-canc-sol]"); if(c){ abrirSol(c.dataset.cancSol, true); return; } const b = ev.target.closest("[data-ver-sol]"); if(b) abrirSol(b.dataset.verSol); });
   $("cp-pe").addEventListener("click", ev=>{ const b = ev.target.closest("[data-pag]"); if(!b || b.disabled) return; solPag = +b.dataset.pag; tabela(); });
   $("cp-busca").addEventListener("input", ev=>{ solBusca = ev.target.value; solPag = 0; tabela(); });
   function cadastro(){
