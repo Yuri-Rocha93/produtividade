@@ -1,6 +1,11 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Controle de Insumos</title>
+<meta name="claude:search" content="Painel de controle de insumos de logística: estoque, consumo e reposição de bobinas de etiquetas e materiais de embalagem por filial. Registra auditorias, entradas de nota, requisições de saída e solicitações de compra, com cartões, medidores e tabelas. Inclui uma tela de coletor para celular que registra retiradas no mesmo banco.">
 <meta name="claude:viewport-fit-sides" content="cover">
+<script>/* App do coletor (16/12/2026): o link com #coletor abre a tela do coletor, que usa o mesmo banco.
+   Decisão do usuário (16/12/2026): o painel é só para computador. No celular e no coletor (DT50, Android) o painel não abre: vai direto para o coletor. */
+(function(){var ua=navigator.userAgent||"",toque=false;try{toque=matchMedia("(pointer:coarse)").matches&&!matchMedia("(any-pointer:fine)").matches&&Math.min(screen.width,screen.height)<768;}catch(e){}
+if(location.hash==="#coletor"||/Android|iPhone|iPod|Mobile/i.test(ua)||toque)location.replace("coletor.html");})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;500;600;700&display=swap">
@@ -128,9 +133,10 @@ main{padding:16px 20px 30px;display:flex;flex-direction:column;gap:16px}
 .hero-leg{display:flex;align-items:center;gap:10px;font-size:12.5px;flex-wrap:wrap}
 .hero-leg small{opacity:.8}
 /* Resumo dos insumos no card azul (09/12/2026): estoque de cada etiqueta, com a cor da situação */
-.hero-ins{gap:8px}
-.hl-item{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.12);white-space:nowrap}
-.hl-item b{font-size:14px}
+/* Alinhado em grade (16/12/2026, usuário): pílulas da mesma largura, bolinha, número e nome sempre na mesma coluna */
+.hero-ins{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-width:660px}
+.hl-item{display:grid;grid-template-columns:8px 3ch minmax(0,1fr);align-items:center;gap:8px;font-size:14px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.12);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hl-item b{font-size:inherit;text-align:right;font-variant-numeric:tabular-nums}
 .hl-item i{width:8px;height:8px;border-radius:50%;background:#9AA2A5}
 .hl-item.ok i{background:#3DAE2B}.hl-item.repor i{background:#E87722}.hl-item.min i{background:#CE0E2D}
 .hero .var{display:inline-flex;align-items:center;gap:3px;font-size:13.5px;font-weight:700;padding:3px 10px;border-radius:6px;white-space:nowrap;background:rgba(255,255,255,.16)}
@@ -731,6 +737,17 @@ dialog.nh::backdrop{background:rgba(0,0,0,.45)}
 .sol-ver:hover,.sol-ver:focus-visible{border-color:var(--verde);color:var(--verde)}
 .sol-ver svg,.sm-cab svg,.sm-sub svg,.sm-total svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sol-ver svg{width:20px;height:20px}
+/* Cancelar solicitação com motivo (16/12/2026) */
+.sol-acoes{display:inline-flex;gap:6px}
+.sol-canc-bt:hover,.sol-canc-bt:focus-visible{border-color:var(--vermelho);color:var(--vermelho)}
+.sm-canc{display:flex;flex-direction:column;gap:4px;padding:12px 16px;border:1px solid var(--vermelho);border-left-width:4px;border-radius:12px;font-size:14px;color:var(--texto)}
+.sm-canc>b{color:var(--vermelho)}
+:root[data-theme="dark"] .sm-canc>b{color:#FF8A99}
+.sm-canc-form{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border:1px solid var(--vermelho);border-radius:12px}
+.sm-canc-form textarea{width:100%}
+.sm-canc-form .erro:empty{display:none}
+.sm-canc-form .cap{margin:0}
+.sm-canc-form .sm-st-bts{justify-content:flex-end}
 .sol-pe{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap;font-size:13px;color:var(--texto-sec)}
 .sol-pe:empty{display:none}
 .sol-pag{display:flex;gap:4px;flex-wrap:wrap}
@@ -945,9 +962,9 @@ button.btn-verde.incompleto:hover{filter:none;opacity:.7}
   </div>
   <nav aria-label="Telas">
     <a href="#painel" data-v="painel" title="Painel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="rot">Painel</span></a>
+    <a href="#compra" data-v="compra" title="Solicitação de compra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h11l2-8H6.2M9 20a1 1 0 1 0 0-.01M18 20a1 1 0 1 0 0-.01"/></svg><span class="rot">Solicitação de compra</span></a>
     <a href="#entrada" data-v="entrada" title="Requisição de entrada"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7 9.5l5 5 5-5M4 16v4h16v-4"/></svg><span class="rot">Requisição de entrada</span></a>
     <a href="#requisicao" data-v="requisicao" title="Requisição de saída"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7 8.5l5-5 5 5M4 16v4h16v-4"/></svg><span class="rot">Requisição de saída</span></a>
-    <a href="#compra" data-v="compra" title="Solicitação de compra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h11l2-8H6.2M9 20a1 1 0 1 0 0-.01M18 20a1 1 0 1 0 0-.01"/></svg><span class="rot">Solicitação de compra</span></a>
     <a href="#auditoria" data-v="auditoria" title="Auditoria"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M8.5 13.5l2.5 2.5 4.5-4.5"/></svg><span class="rot">Auditoria</span></a>
   </nav>
   <div class="rail-pe">
@@ -1010,7 +1027,7 @@ button.btn-verde.incompleto:hover{filter:none;opacity:.7}
     <div class="lg-topo"><img src="img/Logotipo_Oficial_Rede_ANCORA.png" alt="Rede ANCORA"></div>
     <div class="lg-conteudo">
       <p class="lg-selo">Controle de Insumos · Logística</p>
-      <h2 id="lg-tit">Monitore o consumo, acompanhe os níveis de estoque e antecipe as necessidades de reposição da sua filial.</h2>
+      <h2 id="lg-tit">Consumo, estoque e reposição da sua filial em um só lugar.</h2>
       <p class="lg-sub">Entre com a sua conta corporativa da Rede ANCORA para ver o painel da sua filial.</p>
       <div>
         <button type="button" class="lg-entrar" id="lg-entrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg>Entrar com ANCORA ID</button>
