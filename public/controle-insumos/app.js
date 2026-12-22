@@ -139,7 +139,7 @@ function mostrarFalta(id, campos, bloq){
 const inteiro = (t, minimo) => { if(t==="") return null; const n = Number(t); return Number.isInteger(n) && n>=minimo ? n : NaN; };
 
 /* ---------- Filiais ---------- */
-const FILIAIS = [
+const FILIAIS_TODAS = [
   {id:"mcz",   nome:"Maceió",                 uf:"AL"},
   {id:"bsb",   nome:"Brasília",               uf:"DF"},
   {id:"cari",  nome:"Cariacica",              uf:"ES"},
@@ -153,7 +153,11 @@ const FILIAIS = [
   {id:"penha", nome:"Penha",                  uf:"RJ"},
   {id:"ind",   nome:"Indaial",                uf:"SC"}
 ]; /* em ordem alfabética de UF (pedido do usuário, 02/12/2026) */
-const FIL = Object.fromEntries(FILIAIS.map(f=>[f.id,f]));
+/* Filiais fora do painel e do coletor. RJ (Penha) saiu em 21/12/2026 a pedido do usuário: quase sem movimento na Análise Operacional.
+   Para voltar, é só tirar o id daqui (no painel e em coletor.html). Os dados dela continuam no banco e no histórico. */
+const FILIAIS_OCULTAS = ["penha"];
+const FILIAIS = FILIAIS_TODAS.filter(f=>!FILIAIS_OCULTAS.includes(f.id));
+const FIL = Object.fromEntries(FILIAIS_TODAS.map(f=>[f.id,f]));
 const rotFilial = id => FIL[id] ? `Filial ${FIL[id].uf}` : "—";
 // Registros de teste gravados antes das filiais existirem pertencem a esta filial (o teste começa na Filial ES)
 const FILIAL_TESTE = "cari";
@@ -161,7 +165,7 @@ const FILIAL_TESTE = "cari";
 const CORTE_MT_ES = "2026-12-02T15:00:00Z";
 const migraMT = o => o && o.filial==="vg" && (o.em||"") < CORTE_MT_ES ? {...o, filial:"cari"} : o;
 let FILIAL = null; // null = visão geral (todas as filiais)
-try{ let f = localStorage.getItem("filial"); if(f==="vg" && Date.now() < Date.parse("2026-12-09")) f = "cari"; if(f && FIL[f]) FILIAL = f; }catch(e){}
+try{ let f = localStorage.getItem("filial"); if(f==="vg" && Date.now() < Date.parse("2026-12-09")) f = "cari"; if(f && FIL[f] && !FILIAIS_OCULTAS.includes(f)) FILIAL = f; }catch(e){}
 // Linha de filiais (padrão novo, 08/12/2026): clique escolhe uma filial; Ctrl/⌘+clique soma ou tira.
 // Vazio = todas. FILIAL só fica preenchida quando há uma filial marcada (os formulários registram numa filial só).
 const FILS = new Set(FILIAL ? [FILIAL] : []);
@@ -360,24 +364,39 @@ function prazoTxt(r){
   const me = Math.floor(d/30), di = d - me*30;
   return `${me} ${plural(me,'mês','meses')}${di ? ` e ${di} ${plural(di,'dia','dias')}` : ''}`;
 }
+/* 21/12/2026 (usuário, card com muito espaço vazio): etiquetas na horizontal, velocímetro menor à esquerda e números à direita */
 function cardCob(r){
   const [rot, st] = ST_COB[r.status]||ST_COB.sem, base = r.ideal ? r.ideal*1.5 : null;
   const aria = `${r.m.curto}: ${qtdTxt(r.m, r.s)} no estoque, ${rot.toLowerCase()}, mínimo ${r.min??'não calculado'}, ideal ${r.ideal??'não calculado'}`;
-  return `<article class="cob ${st}" aria-label="${esc(aria)}">
-    <div class="cob-topo"><div><p class="cob-nome">${r.m.curto}</p><p class="cob-med">${especEtq(r.m)}</p></div><span class="cob-pill"><i></i>${rot}</span></div>
-    <div class="cob-arco">${arcoCob(base ? r.s/base : 0, !!base, base && r.min!=null ? Math.min(2/3, r.min/base) : 1/3)}</div>
-    <p class="cob-valor"><b>${r.s}</b>${unid(r.m, r.s)}</p>
-    <p class="cob-etq">${n0(r.s*etqBob(r.m.id))} etiquetas</p>
-    <p class="cob-dias">${r.cob!=null ? `Estoque para ${prazoTxt(r)}` : r.min!=null ? 'Controle pelo mínimo fixo' : 'Cobertura sem base de consumo'}</p>
+  return `<article class="cob cob-h ${st}" aria-label="${esc(aria)}">
+    <div class="cob-topo"><div><p class="cob-nome">${r.m.curto}</p><p class="cob-med">${especEtq(r.m)}</p></div></div>
+    <div class="cob-corpo">
+      <div class="cob-arco">${arcoCob(base ? r.s/base : 0, !!base, base && r.min!=null ? Math.min(2/3, r.min/base) : 1/3)}</div>
+      <div class="cob-num">
+        <span class="cob-pill"><i></i>${rot}</span>
+        <p class="cob-valor"><b>${r.s}</b>${unid(r.m, r.s)}</p>
+        <p class="cob-etq">${n0(r.s*etqBob(r.m.id))} etiquetas</p>
+        <p class="cob-dias">${r.cob!=null ? `Estoque para ${prazoTxt(r)}` : r.min!=null ? 'Controle pelo mínimo fixo' : 'Cobertura sem base de consumo'}</p>
+      </div>
+    </div>
     <dl class="cob-dl"><div><dt>Mínimo</dt><dd>${r.min??'—'}</dd></div><div><dt>Ideal</dt><dd>${r.ideal??'—'}</dd></div><div><dt title="Variação do estoque nos últimos 7 dias">7 dias</dt><dd>${tendCurta(r)}</dd></div></dl>
   </article>`;
 }
+/* 21/12/2026 (usuário, card com muito espaço vazio): materiais de embalagem em linhas compactas, tipo tabela.
+   No lugar da barra vazia, a cobertura ou o motivo de ainda não haver base. */
+/* 22/12/2026 (usuário): cartões compactos numa linha só; saldo 0 ganha borda vermelha e selo "Zerado".
+   O aviso de que a cobertura aparece com o uso fica uma vez só, ao lado do título do grupo. */
+const semCobertura = r => r.cob==null && r.min==null;
 function cardMat(r){
   const [rot, st] = ST_COB[r.status]||ST_COB.sem, base = r.ideal ? r.ideal*1.5 : null, pc = v => Math.min(100, v/base*100).toFixed(1);
-  return `<article class="mat ${st}" aria-label="${esc(`${r.m.curto}: ${qtdTxt(r.m, r.s)} no estoque, ${rot.toLowerCase()}`)}">
-    <div class="cob-topo"><div><p class="cob-nome">${r.m.curto}</p>${especEtq(r.m)!=="—" ? `<p class="cob-med">${especEtq(r.m)}</p>` : ""}</div><span class="cob-pill"><i></i>${r.status==="sem" ? "Sem base" : rot}</span></div>
-    <p class="cob-valor"><b>${r.s}</b>${unid(r.m, r.s)}</p>
-    <div class="mat-barra">${base ? `<i class="fill" style="width:${pc(r.s)}%"></i><i class="tk" style="left:${r.min!=null ? pc(r.min) : '33.3'}%"></i><i class="tk" style="left:66.7%"></i>` : ''}</div>
+  const zero = !(r.s > 0), selo = zero ? "Zerado" : r.status==="sem" ? "Sem base" : rot;
+  const sit = r.cob!=null ? `Estoque para ${prazoTxt(r)}` : r.min!=null ? 'Controle pelo mínimo fixo' : '';
+  return `<article class="mat mat-cp ${st}${zero ? " mat-zero" : ""}" aria-label="${esc(`${r.m.curto}: ${qtdTxt(r.m, r.s)} no estoque, ${zero ? "zerado" : rot.toLowerCase()}${sit ? `. ${sit}` : ""}`)}">
+    <p class="cob-nome">${r.m.curto}</p>${especEtq(r.m)!=="—" ? `<p class="cob-med" title="${esc(especEtq(r.m))}">${especEtq(r.m)}</p>` : ""}
+    <p class="cob-valor"><b>${n0(r.s)}</b>${unid(r.m, r.s)}</p>
+    <span class="cob-pill"><i></i>${selo}</span>
+    ${sit ? `<p class="ml-sit${r.cob!=null ? " ml-forte" : ""}">${sit}</p>` : ""}
+    ${base ? `<small class="ml-ref">mín. ${r.min??'—'} · ideal ${r.ideal??'—'}</small><div class="mat-barra"><i class="fill" style="width:${pc(r.s)}%"></i><i class="tk" style="left:${r.min!=null ? pc(r.min) : '33.3'}%"></i><i class="tk" style="left:66.7%"></i></div>` : ""}
   </article>`;
 }
 const FX_COB = [{de:0,ate:1/3,cor:"var(--vermelho)"},{de:1/3,ate:2/3,cor:"var(--atencao)"},{de:2/3,ate:1,cor:"var(--verde)"}];
@@ -754,17 +773,21 @@ function renderPainel(){
   ${tabelaFiliais}
 
   <section class="card kpi-com-seta">
-      <div class="card-tit"><p class="h3">Cobertura por insumo</p><span class="icone"><svg class="kpi-seta ico-cob" viewBox="0 0 24 24" aria-hidden="true" style="--anim-icone:.7s"><path pathLength="100" class="trilha" d="M5.6 19.4A9.5 9.5 0 1 1 18.4 19.4"/><path pathLength="100" d="M5.6 19.4A9.5 9.5 0 0 1 17 4.3"/><path pathLength="100" d="M12 8.5l4 2.2v4.6L12 17.5l-4-2.2v-4.6z"/><path pathLength="100" d="M8 10.7l4 2.2 4-2.2"/><path pathLength="100" d="M12 12.9v4.6"/></svg></span>${selo}</div>      ${(()=>{ const ord = l => [...l].sort((x,y)=>(x.cob??1e9)-(y.cob??1e9));
-        return `<p class="grupo-tit">Etiquetas · em bobinas</p>
-        <div class="cob-grade">${ord(R.filter(r=>r.m.tipo==="etq" && !r.m.compacto)).map(cardCob).join("")}</div>
-        <p class="grupo-tit">Materiais de embalagem</p>
-        <div class="mat-grade">${ord(R.filter(r=>r.m.tipo!=="etq" || r.m.compacto)).map(cardMat).join("")}</div>`; })()}
-      <div class="legenda-cob">
-        ${/* Legenda reescrita em 14/12/2026 (comentário do usuário): mesma estrutura nos três itens, texto objetivo */ ""}
-        <span><i style="background:var(--vermelho)"></i><b>Abaixo do mínimo</b><em>Cobertura inferior a ${MIN_COB_DIAS} dias</em><small>Reposição imediata</small></span>
-        <span><i style="background:var(--atencao)"></i><b>Entre mínimo e ideal</b><em>Cobertura de ${MIN_COB_DIAS} a ${IDEAL_DIAS} dias</em><small>Programar reposição</small></span>
-        <span><i style="background:var(--verde)"></i><b>Ideal</b><em>Cobertura acima de 60 dias</em><small>Sem necessidade de reposição</small></span>
-      </div>
+      <div class="card-tit cob-tit"><p class="h3">Cobertura por insumo</p><span class="icone"><svg class="kpi-seta ico-cob" viewBox="0 0 24 24" aria-hidden="true" style="--anim-icone:.7s"><path pathLength="100" class="trilha" d="M5.6 19.4A9.5 9.5 0 1 1 18.4 19.4"/><path pathLength="100" d="M5.6 19.4A9.5 9.5 0 0 1 17 4.3"/><path pathLength="100" d="M12 8.5l4 2.2v4.6L12 17.5l-4-2.2v-4.6z"/><path pathLength="100" d="M8 10.7l4 2.2 4-2.2"/><path pathLength="100" d="M12 12.9v4.6"/></svg></span>
+        ${/* 21/12/2026 (usuário): legenda numa linha só, ao lado do título; o texto longo fica na dica do mouse */ ""}
+        <div class="leg-cob" aria-label="Legenda da cobertura">
+          <span title="Abaixo do mínimo: cobertura inferior a ${MIN_COB_DIAS} dias. Reposição imediata."><i style="background:var(--vermelho)"></i>Abaixo de ${MIN_COB_DIAS} dias</span>
+          <span title="Entre mínimo e ideal: cobertura de ${MIN_COB_DIAS} a ${IDEAL_DIAS} dias. Programar reposição."><i style="background:var(--atencao)"></i>${MIN_COB_DIAS} a ${IDEAL_DIAS} dias</span>
+          <span title="Ideal: cobertura acima de ${IDEAL_DIAS} dias. Sem necessidade de reposição."><i style="background:var(--verde)"></i>Acima de ${IDEAL_DIAS} dias</span>
+        </div>${selo}</div>      ${(()=>{ const ord = l => [...l].sort((x,y)=>(x.cob??1e9)-(y.cob??1e9));
+        const crit = r => r.status==="min", zero = r => !(r.s > 0);
+        const etq = ord(R.filter(r=>r.m.tipo==="etq" && !r.m.compacto)).sort((x,y)=>crit(y)-crit(x));   // 22/12/2026: crítico primeiro
+        const mat = ord(R.filter(r=>r.m.tipo!=="etq" || r.m.compacto)).sort((x,y)=>zero(y)-zero(x));       // zerado primeiro
+        const resto = etq.filter(r=>!crit(r)).length, cols = etq.map(r=>`minmax(0,${crit(r) ? 1.5 : 1}fr)`).join(" ");
+        return `<div class="cob-cq"><p class="grupo-tit">Etiquetas · em bobinas</p>
+        <div class="cob-grade cob-linha" style="--cols:${cols};--sp:${resto===3 ? 2 : resto===1 ? 6 : 3}">${etq.map(cardCob).join("")}</div>
+        <p class="grupo-tit">Materiais de embalagem${mat.some(semCobertura) ? `<span class="grupo-nota" title="${esc(baseRequisicoes())}">A cobertura aparece com o uso</span>` : ""}</p>
+        <div class="mat-linha" style="--n:${mat.length||1}">${mat.map(cardMat).join("")}</div></div>`; })()}
   </section>
 
   ${projecao(R, {

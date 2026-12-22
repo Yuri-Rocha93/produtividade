@@ -562,6 +562,63 @@ button.perigo:disabled{opacity:.5;cursor:not-allowed}
 .mat-barra{position:relative;height:8px;margin-top:8px;border-radius:999px;background:var(--fundo);border:1px solid var(--divisor)}
 .mat-barra .fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--st)}
 .mat-barra .tk{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--texto-sec)}
+/* Cobertura por insumo compacta (21/12/2026, usuário: muito espaço vazio) */
+.cob-tit{flex-wrap:wrap;row-gap:8px}
+.leg-cob{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--texto-sec)}
+.leg-cob span{display:inline-flex;align-items:center;gap:6px;cursor:help;white-space:nowrap}
+.leg-cob i{width:10px;height:10px;border-radius:3px}
+.leg-cob + .mon-selo{margin-left:0}
+.cob-h{padding:14px 14px 12px 18px}
+.cob-h .cob-pill{margin-bottom:6px}
+.cob-corpo{display:flex;align-items:center;gap:10px;margin:4px 0 8px}
+.cob-h .cob-arco{flex:0 0 48%;max-width:160px}
+.cob-h .cob-arco svg{max-width:none;margin:0}
+.cob-num{flex:1;min-width:0}
+.cob-h .cob-valor{text-align:left;margin:0;font-size:13px}
+.cob-h .cob-valor b{font-size:34px;margin-right:4px}
+.cob-h .cob-etq{text-align:left;margin:2px 0 6px;font-size:12px}
+.cob-h .cob-dias{text-align:left;margin:0;font-size:13px;line-height:1.25}
+.cob-h .cob-dl{padding-top:8px}
+.ml-sit{margin:0;font-size:12.5px;color:var(--texto-sec);line-height:1.3}
+.ml-sit.ml-forte{font-weight:700;color:var(--texto);font-size:13px}
+.ml-ref{font-size:11.5px;color:var(--texto-sec);font-variant-numeric:tabular-nums}
+@media (max-width:560px){.leg-cob{margin-left:0;width:100%}}
+/* 22/12/2026 (usuário): etiquetas numa linha, com o crítico 1,5x mais largo; materiais compactos numa linha.
+   As quebras seguem a largura do card (container), então valem com o menu aberto ou recolhido. */
+.cob-cq{container-type:inline-size}
+.grupo-nota{display:inline-block;margin-left:10px;font-weight:400;letter-spacing:0;text-transform:none;font-size:12.5px}
+.cob-linha{grid-template-columns:var(--cols)}
+.cob-h .cob-corpo{flex:1}
+.cob-h .cob-valor{display:flex;flex-wrap:wrap;align-items:baseline}
+.cob-h.st-min{border-width:2px;background:color-mix(in srgb,var(--vermelho) 4%,var(--cartao))}
+.cob-h.st-min .cob-arco{max-width:210px}
+.cob-h.st-min .cob-corpo{gap:16px}
+.cob-h.st-min .cob-valor{font-size:15px}
+.cob-h.st-min .cob-valor b{font-size:52px}
+.mat-linha{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
+.mat-cp{gap:3px;padding:10px 10px 10px 15px}
+.mat-cp .cob-nome{font-size:14px}
+.mat-cp .cob-med{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mat-cp .cob-valor{margin:auto 0 2px;padding-top:4px;font-size:13px}
+.mat-cp .cob-valor b{font-size:26px;margin-right:4px}
+.mat-cp .cob-pill{align-self:flex-start}
+.mat-cp .mat-barra{margin-top:4px}
+.mat.mat-zero{--st:var(--vermelho);border-color:var(--vermelho)}
+@container (max-width:1060px){
+  .cob-h .cob-arco{flex-basis:44%}
+  .cob-h.st-min .cob-corpo{gap:12px}
+}
+@container (max-width:860px){
+  .cob-linha{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .cob-linha .cob{grid-column:span var(--sp)}
+  .cob-linha .cob.st-min{grid-column:1/-1}
+  .mat-linha{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@container (max-width:560px){
+  .cob-linha .cob{grid-column:1/-1}
+  .grupo-nota{display:block;margin:2px 0 0}
+  .mat-linha{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 .saldo-ant{font-weight:700;color:var(--titulo)}
 .form-tit{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .data-chip{font-size:12px;font-weight:700;color:var(--texto-sec);background:var(--fundo);border:1px solid var(--divisor);border-radius:999px;padding:3px 10px;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -929,6 +986,9 @@ button.btn-verde.incompleto:hover{filter:none;opacity:.7}
 .lgn-frase .lgn-w{display:inline-block;white-space:pre;opacity:0;transform:translateY(16px);filter:blur(6px)}
 .lgn-frase.lgn-entra .lgn-w{animation:lgnEntra .7s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i) * 70ms)}
 @keyframes lgnEntra{to{opacity:1;transform:none;filter:blur(0)}}
+/* troca de frase junto com as telas da animação (pedido do usuário, 21/12/2026): a frase atual se desfaz em fumaça e a próxima entra */
+.lgn-frase.lgn-fumaca .lgn-w{opacity:1;filter:blur(0);transform:none;animation:lgnFumaca .8s cubic-bezier(.4,0,.6,1) forwards;animation-delay:calc(var(--i) * 35ms)}
+@keyframes lgnFumaca{to{opacity:0;filter:blur(14px);transform:translateY(-22px) scale(1.12);letter-spacing:.08em}}
 .lgn-frase .lgn-kw{transition:color .5s,text-shadow .5s}
 .lgn-frase .lgn-kw.lgn-on{color:#3DAE2B;text-shadow:0 0 26px rgba(61,174,43,.7)}
 .lgn-mp [data-k]{transition:box-shadow .5s}
@@ -1044,6 +1104,47 @@ button.btn-verde.incompleto:hover{filter:none;opacity:.7}
 .lgn-mp .lgn-mp-toast{transition:opacity .5s,transform .5s,box-shadow .5s}
 .lgn-mp .lgn-mp-toast.lgn-foco{box-shadow:0 0 0 3px rgba(206,14,45,.7),0 0 30px rgba(206,14,45,.45)}
 .lgn-mp-selo{position:absolute;right:14px;bottom:8px;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#9AA2A5}
+/* Cena no tema claro (21/12/2026, pedido do usuário): segue o tema escolhido na tela de login, com as cores claras do painel.
+   O menu, o destaque e as faixas Azuis ficam iguais nos dois temas, como no painel. */
+.lgn-mp,.lgn-mp-topo,.lgn-mp-sel,.lgn-mp-sino,.lgn-mp-ufs span,.lgn-mp-tab th,.lgn-mp-tab td,.lgn-mp-filiais>div,.lgn-mp-filiais b,.lgn-mp-in,.lgn-mp-campos label,.lgn-mp-campos div div,.lgn-mp-card h5,.lgn-mp-desc,.lgn-mp-pb{transition:background-color .6s,color .6s,border-color .6s}
+.lgn-mp-card{transition:box-shadow .5s,background-color .6s,border-color .6s}
+.lgn-mp.lgn-claro{color:#4B4F54;background:#F5F5F5}
+.lgn-claro .lgn-mp-hero,.lgn-claro .lgn-mp-faixa-az{color:#fff}   /* fundo Azul: texto branco nos dois temas */
+.lgn-claro .lgn-mp-topo{background:#fff;border-bottom-color:rgba(154,162,165,.4)}
+.lgn-claro .lgn-mp-atu{color:#6E767B}
+.lgn-claro .lgn-mp-mes{color:#6E767B}
+.lgn-claro .lgn-mp-sel{background:#fff;border-color:#9AA2A5;color:#4B4F54}
+.lgn-claro .lgn-mp-sino{border-color:rgba(154,162,165,.6)}
+.lgn-claro .lgn-mp-sino svg{stroke:#003A5D}
+.lgn-claro .lgn-mp-ufs span{color:#4B4F54}
+.lgn-claro .lgn-mp-ufs span.lgn-on{background:#003A5D;color:#fff}
+.lgn-claro .lgn-mp-ufs small{color:#6E767B}
+.lgn-claro .lgn-mp-card{background:#fff;border-color:rgba(154,162,165,.4);box-shadow:0 1px 0 rgba(0,58,93,.04),0 6px 18px -10px rgba(0,58,93,.22)}
+.lgn-claro .lgn-mp-card h5{color:#003A5D}
+.lgn-claro .lgn-mp-card h5 .lgn-mp-data{background:#EEF1F2;border-color:rgba(154,162,165,.4);color:#4B4F54}
+.lgn-claro .lgn-mp-desc{color:#6E767B}
+.lgn-claro .lgn-mp-tab th{color:#6E767B;background:#EEF1F2;border-bottom-color:#9AA2A5}
+.lgn-claro .lgn-mp-tab td{color:#4B4F54;border-bottom-color:rgba(154,162,165,.4)}
+.lgn-claro .lgn-mp-tab tr.lgn-mp-grupo td{color:#6E767B;background:#F5F5F5}
+.lgn-claro .lgn-mp-in{background:#fff;border-color:#9AA2A5;color:#4B4F54}
+.lgn-claro .lgn-mp-un{color:#6E767B}
+.lgn-claro .lgn-mp-ok{background:rgba(61,174,43,.14);color:#2A7F1C}
+.lgn-claro .lgn-mp-at{background:rgba(232,119,34,.12);color:#A9500D}
+.lgn-claro .lgn-mp-cr{color:#CE0E2D}
+.lgn-claro .lgn-mp-leg{color:#6E767B}
+.lgn-claro .lgn-mp-campos label{color:#003A5D}
+.lgn-claro .lgn-mp-campos div div{background:#fff;border-color:#9AA2A5;color:#4B4F54}
+.lgn-claro .lgn-mp-abas span{background:#fff;border-color:rgba(154,162,165,.4);color:#003A5D}
+.lgn-claro .lgn-mp-abas span.lgn-on{background:#003A5D;border-color:#3DAE2B;color:#fff}
+.lgn-claro .lgn-mp-filiais>div{background:#fff;border-color:rgba(154,162,165,.4);color:#6E767B}
+.lgn-claro .lgn-mp-filiais b{color:#003A5D}
+.lgn-claro .lgn-mp-pb{background:#EEF1F2}
+.lgn-claro .lgn-mp-toast{background:#fff;color:#4B4F54}
+.lgn-claro .lgn-mp-toast b{color:#CE0E2D}
+.lgn-claro .lgn-mp-toast svg{stroke:#CE0E2D}
+.lgn-claro .lgn-mp-selo{color:#6E767B}
+.lgn-claro .lgn-mp-temas span:last-child{background:none}
+.lgn-claro .lgn-mp-temas span:nth-child(2){background:#3DAE2B}
 .lgn-selo-ilustr{position:absolute;right:16px;bottom:12px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.5)}
 
 .lgn-selo-ilustr{display:none}
@@ -1324,6 +1425,12 @@ button.btn-verde.incompleto:hover{filter:none;opacity:.7}
 (function(){
   var mp = document.getElementById("lgn-mp"); if(!mp) return;
   var raiz = document.documentElement, tela = document.getElementById("lgn-telaNote");
+  // Tema da cena acompanha o tema da tela de login (21/12/2026): claro, escuro ou o do sistema
+  var mqEscuro = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+  function temaCena(){ var t = raiz.getAttribute("data-theme"); mp.classList.toggle("lgn-claro", t ? t === "light" : !(mqEscuro && mqEscuro.matches)); }
+  temaCena();
+  new MutationObserver(temaCena).observe(raiz, {attributes:true, attributeFilter:["data-theme"]});
+  if(mqEscuro && mqEscuro.addEventListener) mqEscuro.addEventListener("change", temaCena);
   var aberto = function(){ return raiz.getAttribute("data-entrada") === "login" && !document.hidden; };
   var calmo = matchMedia("(prefers-reduced-motion:reduce)").matches;
   var r = function(a,b){ return a + Math.random()*(b-a); }, fmt = function(n){ return Math.round(n).toLocaleString("pt-BR"); };
@@ -1343,6 +1450,17 @@ button.btn-verde.incompleto:hover{filter:none;opacity:.7}
     mp.querySelectorAll("[data-n]").forEach(function(el,i){ conta(el, el.dataset.n+i, Math.round(v[el.dataset.n])); });
   }
   var frase = document.getElementById("lgn-frase"), passos = [];
+  // Uma frase para cada tela da animação (Painel usa a frase original do HTML)
+  var fraseOrig = frase.innerHTML;
+  var FRASES = [null,
+    "Sugestão de compra pronta, com base no consumo real.",
+    "Cada nota conferida entra no estoque na hora.",
+    "Toda retirada registrada, com o saldo à vista.",
+    "Contagem semanal que confere o saldo de cada filial."];
+  function monta(txt){ var ws = txt.split(" "); frase.textContent = "";
+    ws.forEach(function(w,i){ var s = document.createElement("span"); s.className = "lgn-w"; s.style.setProperty("--i", i); s.textContent = w + (i < ws.length-1 ? " " : ""); frase.appendChild(s); }); }
+  function some(){ frase.classList.remove("lgn-entra"); frase.classList.add("lgn-fumaca"); }
+  function troca(txt){ some(); passos.push(setTimeout(function(){ frase.classList.remove("lgn-fumaca"); monta(txt); void frase.offsetWidth; frase.classList.add("lgn-entra"); }, 1150)); }
   var pgs = mp.querySelectorAll(".lgn-mp-pg"), itens = mp.querySelectorAll(".lgn-mp-item");
   function acende(k){
     document.querySelectorAll(".lgn-frase .lgn-kw, .lgn-mp [data-k]").forEach(function(e){
@@ -1355,9 +1473,12 @@ button.btn-verde.incompleto:hover{filter:none;opacity:.7}
   }
   function rodada(){
     passos.forEach(clearTimeout); passos = [];
+    frase.classList.remove("lgn-fumaca"); if(frase.innerHTML !== fraseOrig) frase.innerHTML = fraseOrig;
     pagina(0); acende(null); ciclo();
     if(calmo) return;
-    [1,2,3,4].forEach(function(n,i){ passos.push(setTimeout(function(){ pagina(n); }, 10000 + i*4000)); });
+    [1,2,3,4].forEach(function(n,i){ passos.push(setTimeout(function(){ pagina(n); }, 10000 + i*4000));
+      passos.push(setTimeout(function(){ troca(FRASES[n]); }, 9300 + i*4000)); });   // a fumaça começa antes e a frase nova entra junto com a tela
+    passos.push(setTimeout(some, 24850));   // antes de recomeçar, a última frase também se desfaz
     frase.classList.remove("lgn-entra"); void frase.offsetWidth; frase.classList.add("lgn-entra");
     ["consumo","estoque","reposicao",null].forEach(function(k,i){ passos.push(setTimeout(function(){ acende(k); }, 1900 + i*2000)); });
   }

@@ -195,13 +195,17 @@ const POR_COD = Object.fromEntries(MODELOS.map(m=>[m.cod,m]));
 const UN = {bobina:["bobina","bobinas"], rolo:["rolo","rolos"], caixa:["caixa","caixas"], unidade:["unidade","unidades"]};
 const qtdTxt = (m,n) => n+" "+(n===1?UN[m.un][0]:UN[m.un][1]);
 const plural = (n,a,b) => n===1 ? a : b;
-const FILIAIS = [
+const FILIAIS_TODAS = [
   {id:"mcz",nome:"Maceió",uf:"AL"},{id:"bsb",nome:"Brasília",uf:"DF"},{id:"cari",nome:"Cariacica",uf:"ES"},
   {id:"gyn",nome:"Goiânia",uf:"GO"},{id:"bh",nome:"Belo Horizonte",uf:"MG"},{id:"cg",nome:"Campo Grande",uf:"MS"},
   {id:"vg",nome:"Várzea Grande",uf:"MT"},{id:"ana",nome:"Ananindeua",uf:"PA"},{id:"rec",nome:"Recife",uf:"PE"},
   {id:"sjp",nome:"São José dos Pinhais",uf:"PR"},{id:"penha",nome:"Penha",uf:"RJ"},{id:"ind",nome:"Indaial",uf:"SC"}
 ];
-const FIL = Object.fromEntries(FILIAIS.map(f=>[f.id,f]));
+// Filiais fora do painel e do coletor (mesma lista do app.js). RJ (Penha) saiu em 21/12/2026: quase sem movimento. Para voltar, tire o id daqui.
+const FILIAIS_OCULTAS = ["penha"];
+const FILIAIS = FILIAIS_TODAS.filter(f=>!FILIAIS_OCULTAS.includes(f.id));
+const FIL = Object.fromEntries(FILIAIS_TODAS.map(f=>[f.id,f]));
+const filialAtiva = id => !!FIL[id] && !FILIAIS_OCULTAS.includes(id);
 /* Quem troca de filial (decisão do usuário, 16/12/2026): só a gestão nacional, isto é, o dono do painel e os três analistas abaixo.
    Os demais entram presos à filial do pré-cadastro (coleção colaboradores), comparando o nome da conta corporativa. */
 const ADMINS = ["yuri belchior","wesley silva","arthur santos","joao lima"];
@@ -296,7 +300,7 @@ const S = {db:null, user:null, uid:null, nome:"", podeEscrever:true, logado:fals
   nf:{sol:"", num:"", conf:"", sel:null, q:1, itens:{}}};
 const lsGet = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
 const lsSet = (k,v) => { try{ v==null ? localStorage.removeItem(k) : localStorage.setItem(k, v); }catch(e){} };
-{ const f = lsGet("coletor-filial"); if(f && FIL[f]) S.filial = f; }
+{ const f = lsGet("coletor-filial"); if(filialAtiva(f)) S.filial = f; }
 try{ if(sessionStorage.getItem("coletor-entrou")==="1"){ S.logado = true; S.tela = S.filial ? "menu" : "filial"; } }catch(e){}
 
 const audDe = f => S.auds[f] || (f==="cari" ? S.audCfg : null);
@@ -742,7 +746,7 @@ async function conectar(){
   if(ADMINS.includes(normNome(S.nome))) S.admin = true;
   db.collection("colaboradores").onSnapshot(s=>{
     S.colabs = s.docs.map(d=>d.data());
-    const eu = normNome(S.nome), c = eu && S.colabs.find(x=>x.ativo!==false && normNome(x.nome)===eu && FIL[x.filial]);
+    const eu = normNome(S.nome), c = eu && S.colabs.find(x=>x.ativo!==false && normNome(x.nome)===eu && filialAtiva(x.filial));
     S.filialFixa = c ? c.filial : null;
     if(!S.admin && S.filialFixa && S.filial!==S.filialFixa){ S.filial = S.filialFixa; lsSet("coletor-filial", S.filial); carregarRascunho(); if(S.logado && S.tela==="filial") S.tela = "menu"; }
     atualizar();
